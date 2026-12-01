@@ -156,7 +156,8 @@ def main():
     last_month_end = today.replace(day=1) - timedelta(days=1)
     last_month_start = last_month_end.replace(day=1)
 
-    rows_month = fetch_data(creds, first_day, yesterday)
+    # 1. dnia miesiąca nie ma jeszcze danych za bieżący miesiąc (start > end) — pusta lista zamiast błędu
+    rows_month = fetch_data(creds, first_day, yesterday) if today.day > 1 else []
     rows_last_month = fetch_data(creds, last_month_start.strftime("%Y-%m-%d"), last_month_end.strftime("%Y-%m-%d"))
     rows_30d   = fetch_data(creds, (today - timedelta(days=30)).strftime("%Y-%m-%d"), yesterday)
     rows_7d    = fetch_data(creds, (today - timedelta(days=7)).strftime("%Y-%m-%d"), yesterday)
