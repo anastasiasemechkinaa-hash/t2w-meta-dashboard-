@@ -1522,6 +1522,7 @@
       renderCards(allData);
       populateCampaignFilter(allData);
       showLoader(false);
+      loadSinceFix(token).then(() => { renderTable(allData); if (typeof buildColTags === 'function') buildColTags(); });
     } catch(e) {
       showLoader(false);
       showError('Błąd API: ' + e.message);
@@ -1641,11 +1642,34 @@
     if (decOf(d, a)) { a.closed = true; a.openLevel = a.level; a.level = 'done'; }
     return a;
   }
+  // Po poprawce (nowe reklamy w grupie) liczymy tylko od dnia zmiany, żeby stary okres nie dawał tego samego alertu
+  let sinceFix = {};
+  function fixTime(d) {
+    const ts = (d.ads?.data || []).filter(x => x.created_time && !['PAUSED','DELETED','ARCHIVED'].includes(x.effective_status)).map(x => +new Date(x.created_time));
+    const t = ts.length ? Math.max(...ts) : 0;
+    const start = +new Date(d.start_time || d.created_time || 0);
+    return (t && Date.now() - t < 30 * 864e5 && t - start > 864e5) ? t : 0;
+  }
+  async function loadSinceFix(token) {
+    const f = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+    const todo = allData.filter(d => d.status === 'ACTIVE' && fixTime(d) && !sinceFix[d.id]);
+    await Promise.all(todo.map(async d => {
+      const t = fixTime(d);
+      try {
+        const tr = encodeURIComponent(`{"since":"${f(new Date(t))}","until":"${f(new Date())}"}`);
+        const j = await (await fetch(`https://graph.facebook.com/v25.0/${d.id}/insights?fields=spend,impressions,clicks,actions&time_range=${tr}&access_token=${token}`)).json();
+        const i = j.data?.[0];
+        sinceFix[d.id] = { from: t, spend: i ? parseFloat(i.spend||0) : 0, impr: i ? parseInt(i.impressions||0) : 0, clicks: i ? parseInt(i.clicks||0) : 0, leads: getLeads(i) };
+      } catch(e) {}
+    }));
+  }
   function getAlertRaw(d) {
     if (d.status !== 'ACTIVE') return { level: 'none', title: '', text: '' };
-    const a = alert30[d.id] || { spend: 0, impr: 0, clicks: 0, leads: 0 };
+    const fx = sinceFix[d.id];
+    const a = fx || alert30[d.id] || { spend: 0, impr: 0, clicks: 0, leads: 0 };
     const budget = d.daily_budget ? parseInt(d.daily_budget)/100 : 0;
-    const ageDays = (Date.now() - new Date(d.start_time || d.created_time || Date.now()).getTime()) / 864e5;
+    const ageDays = fx ? (Date.now() - fx.from) / 864e5 : (Date.now() - new Date(d.start_time || d.created_time || Date.now()).getTime()) / 864e5;
+    if (fx && ageDays < 7) { const dd = x => new Date(x).toLocaleDateString('pl-PL', {day:'2-digit', month:'2-digit'}); return { level: 'none', title: `Poprawiona ${dd(fx.from)} – ocena od ${dd(fx.from + 7*864e5)}`, text: '' }; }
     const rejected = (d.ads?.data || []).filter(x => x.effective_status === 'DISAPPROVED').length;
     const learnFail = d.learning_stage_info?.status === 'FAIL';
     const cpa = a.leads > 0 ? a.spend / a.leads : null;
@@ -1691,14 +1715,6 @@
   function decOf(d, a) {
     const v = a.r && DECIDED[d.id + '_' + a.r];
     if (v && Date.now() - v.ts < 14 * 864e5) return v;
-    // automatycznie: w grupie są nowe reklamy (ostatnie 14 dni) – problem poprawiony, czekamy na wyniki
-    if (a.r && ['noapp','cpa','rej','noimp'].includes(a.r)) {
-      const fresh = (d.ads?.data || []).filter(x => x.created_time && Date.now() - new Date(x.created_time) < 14 * 864e5 && !['PAUSED','DELETED','ARCHIVED','DISAPPROVED'].includes(x.effective_status));
-      if (fresh.length) {
-        const t = Math.max(...fresh.map(x => +new Date(x.created_time)));
-        return { s: 'auto', note: 'nowe reklamy od ' + new Date(t).toLocaleDateString('pl-PL') + ' – czekamy na wyniki', nick: 'automatycznie', ts: t };
-      }
-    }
     return null;
   }
   function decLabel(d, a) { const v = decOf(d, a); return v ? DEC_TXT[v.s] + (v.note ? ': ' + v.note : '') : ''; }
