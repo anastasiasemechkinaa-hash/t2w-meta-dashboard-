@@ -5,12 +5,234 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>t2w — Meta Ads Dashboard</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body { font-family: 'Open Sans', sans-serif; background: #f4f4f4; color: #111; min-height: 100vh; }
 
     /* ─── HEADER ─── */
+
+    /* ─── nowy wygląd 12/2026 ─── */
+    body { background: #f3f5f8 !important; font-family: 'Inter', 'Open Sans', sans-serif !important; color: #1f2937; }
+    .header { background: #fff !important; box-shadow: none !important; border-bottom: 1px solid #e5e7eb; }
+    .logo span { color: #1f2937 !important; }
+    .header .bell-btn { color: #374151 !important; }
+    .header-right, .header-right * { color: #374151; }
+    .table-wrap { border-radius: 12px !important; border: 1px solid #e5e7eb !important; box-shadow: none !important; background:#fff; }
+    #adsTable th + th, #adsTable td + td { border-left: 1px solid #eef0f3; }
+    #adsTable td { padding-top: 12px; padding-bottom: 12px; }
+    .lvl-label { color: #9aa3ad !important; font-weight: 400 !important; letter-spacing: .04em !important; }
+    .col-tags { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin: 0 0 10px; }
+    .tags-lbl { font-size:12px; color:#6b7280; margin-right:4px; }
+    .col-tag { border:1px solid #e5e7eb; background:#fff; color:#4b5563; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .col-tag:hover { border-color:#F39200; color:#F39200; }
+    .col-tag.on { background:#fff7ed; border-color:#F39200; color:#c2410c; }
+    .apps { display:inline-flex; gap:12px; font-size:12px; white-space:nowrap; }
+    .al-ico { width:26px; height:26px; border-radius:50%; border:none; cursor:pointer; color:#fff; font-weight:900; font-size:14px; vertical-align:middle; font-family:inherit; }
+    .al-red { background: radial-gradient(circle at 30% 30%, #ff7a6b, #dc2626 70%); animation: alertPulse 1.4s ease-in-out infinite; }
+    .al-orange { background: radial-gradient(circle at 30% 30%, #ffc56b, #f59e0b 70%); }
+    .al-green { background: radial-gradient(circle at 30% 30%, #6ee7a0, #16a34a 70%); }
+    .al-short { font-size:12px; color:#4b5563; margin-left:8px; vertical-align:middle; }
+    .al-ok { color:#16a34a; font-weight:800; }
+    .al-new { font-size:11px; color:#9aa3ad; }
+    .al-sum { font-size:12px; font-weight:700; color:#4b5563; }
+    .al-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:middle; }
+    .al-red-dot { background:#dc2626; } .al-orange-dot { background:#f59e0b; }
+    .al-pop { position:absolute; z-index:2000; width:340px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.15); padding:14px 16px; font-size:13px; white-space:normal; }
+    .al-pop-h { font-weight:800; font-size:14px; margin-bottom:2px; }
+    .al-red-t { color:#dc2626; } .al-orange-t { color:#b45309; } .al-green-t { color:#15803d; }
+    .al-pop-g { font-size:11px; color:#9aa3ad; margin-bottom:8px; }
+    .al-pop-t { color:#374151; line-height:1.45; margin-bottom:12px; }
+    .al-pop-b { display:flex; gap:8px; }
+    .al-pop-b button { flex:1; border:none; border-radius:8px; padding:8px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .al-yes { background:#dcfce7; color:#15803d; } .al-yes:hover { background:#bbf7d0; }
+    .al-no { background:#fee2e2; color:#b91c1c; } .al-no:hover { background:#fecaca; }
+    .al-pop-note { font-size:10px; color:#9aa3ad; margin-top:8px; }
+    .al-done { font-weight:700; color:#374151; }
+    .gchat-header-title h3 { font-size:16px !important; }
+    .gchat-header-title p { color:#9ca3af !important; }
+    .gchat-me { background:none; border:1px solid rgba(255,255,255,.25); color:#e5e7eb; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap; }
+    .gchat-me:hover { border-color:#F39200; color:#fff; }
+    /* menu w nagłówku */
+    .header { gap: 28px; }
+    .top-nav { display:flex; align-items:stretch; gap:4px; margin-right:auto; height:100%; }
+    .top-link { background:none; border:none; font-family:inherit; font-size:14px; font-weight:600; color:#6b7280; padding:8px 12px; cursor:pointer; border-bottom:2px solid transparent; }
+    .top-link:hover { color:#111827; }
+    .top-link.active { color:#111827; border-bottom-color:#F39200; }
+    .top-dd { position:relative; display:flex; }
+    .top-dd-menu { display:none; position:absolute; top:100%; left:0; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 12px 30px rgba(0,0,0,.12); padding:6px; min-width:260px; z-index:500; }
+    .top-dd.open .top-dd-menu { display:block; }
+    .top-dd-menu { padding:8px !important; min-width:290px !important; border-radius:14px !important; box-shadow:0 18px 40px rgba(17,24,39,.14) !important; transform-origin:top left; animation: ddIn .14s ease-out; }
+    @keyframes ddIn { from { opacity:0; transform: translateY(-4px) scale(.98); } to { opacity:1; transform:none; } }
+    .dd-head { font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#9aa3ad; padding:6px 10px 8px; }
+    .top-dd-menu a { display:flex; align-items:center; gap:12px; padding:9px 10px; border-radius:10px; color:#374151; text-decoration:none; }
+    .top-dd-menu a:hover { background:#f9fafb; }
+    .top-dd-menu a:hover .dd-ico { background:linear-gradient(135deg,#F39200,#d26a00); color:#fff; }
+    .dd-ico { width:34px; height:34px; border-radius:10px; background:#fff7ed; color:#c2410c; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition: all .15s; }
+    .dd-txt { display:flex; flex-direction:column; line-height:1.25; }
+    .dd-txt b { font-size:13px; font-weight:600; color:#111827; }
+    .dd-txt small { font-size:11px; color:#9aa3ad; }
+    .help-btn { background:linear-gradient(135deg,#F39200,#d26a00) !important; color:#fff !important; border:none !important; }
+    .icon-btn { color:#374151 !important; display:inline-flex; align-items:center; }
+    .status-text { display:none; }
+    .status-dot:not(.connected) + .status-text { display:inline; color:#b91c1c; font-size:12px; font-weight:600; }
+    /* selecty – strzałka z odstępem */
+    .filter-select { appearance:none; -webkit-appearance:none; padding-right:38px !important;
+      background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 14px center !important; }
+    .search-icon { display:flex; color:#9aa3ad !important; }
+    .cal-btn { border:none; background:#fff7ed; color:#c2410c; border-radius:8px; width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+    .cal-btn:hover { background:#ffedd5; }
+    input[type=date] { cursor:pointer; }
+    input[type=date]::-webkit-calendar-picker-indicator { display:none; }
+    #generateModal .cal-btn { margin-right:-4px; }
+    /* telefon */
+    @media (max-width: 760px) {
+      .header { flex-wrap:wrap; gap:8px; padding:12px 14px !important; }
+      .top-nav { order:3; width:100%; overflow-x:auto; }
+      .help-btn { font-size:11px; padding:4px 10px; }
+      .date-row { overflow-x:auto; flex-wrap:nowrap !important; }
+      .controls { flex-direction:column; align-items:stretch !important; }
+      .col-tags { overflow-x:auto; flex-wrap:nowrap; }
+      .main { padding:16px 12px !important; }
+      #adsTable { font-size:12px; }
+      #adsTable td, #adsTable th { padding:8px !important; }
+      .al-short, .who { display:none; }
+      .chat-fab { right:16px; bottom:16px; width:56px; height:56px; }
+      .tour-card { width:calc(100vw - 28px); left:14px !important; }
+      .date-btn, .col-tag, .help-btn, .top-link { white-space:nowrap; }
+      .date-row { gap:6px !important; padding-bottom:4px; }
+      .date-btn { padding:8px 12px !important; font-size:12px !important; }
+      #pushBtn, .status-text { display:none !important; }
+      .header-right { gap:8px !important; margin-left:auto; }
+      .logo { font-size:15px !important; }
+      .controls > * { width:100% !important; min-width:0 !important; box-sizing:border-box; }
+      .controls .btn-refresh, .controls .btn-logout { width:auto !important; }
+      .table-wrap { overflow-x:auto !important; }
+      .camp-header-row .wrap > div:last-child { display:none; }
+      .btn-generate { padding:8px 12px !important; font-size:12px !important; }
+      html, body { overflow-x:hidden; }
+      .main, #mainDash { max-width:100vw !important; box-sizing:border-box; overflow-x:hidden; }
+      .table-wrap { max-width:100%; }
+      .search-wrap { min-width:0 !important; }
+      .header-right { flex-wrap:wrap; }
+      .date-btn { height:auto !important; line-height:1.2; }
+      .al-pop { width:calc(100vw - 24px); left:12px !important; }
+    }
+    .daily-box { background:#fff; border:1px solid #e5e7eb; border-left:4px solid #F39200; border-radius:12px; padding:12px 16px; margin:0 0 12px; font-size:13px; color:#374151; }
+    .daily-h { font-size:11px; font-weight:700; color:#c2410c; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+    .btn-soft { background:#fff !important; color:#c2410c !important; border:1px solid #f6c27a !important; }
+    .btn-soft:hover { background:#fff7ed !important; }
+    .date-custom { display:none !important; align-items:center; gap:8px; background:#fff; border:1px solid #e5e7eb; border-radius:999px; padding:6px 14px; }
+    .date-custom.open { display:inline-flex !important; }
+    .date-custom label { display:flex; align-items:center; gap:6px; font-size:12px; color:#6b7280; font-weight:600; }
+    .date-custom input { border:1px solid #e5e7eb; border-radius:8px; padding:5px 8px; font-family:inherit; font-size:12px; color:#1f2937; }
+    /* onboarding */
+    .tour-dim { position:fixed; inset:0; z-index:3000; pointer-events:none; }
+    .tour-hole { position:absolute; border-radius:12px; box-shadow:0 0 0 9999px rgba(17,24,39,.55); transition: all .25s ease; pointer-events:none; }
+    .tour-card { position:fixed; z-index:3001; width:340px; background:#fff; border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,.25); padding:18px 20px; font-size:13px; color:#374151; }
+    .tour-card h4 { margin:0 0 6px; font-size:15px; color:#111827; }
+    .tour-step { font-size:11px; color:#F39200; font-weight:700; margin-bottom:4px; }
+    .tour-btns { display:flex; gap:8px; margin-top:14px; align-items:center; }
+    .tour-btns .t-next { margin-left:auto; background:linear-gradient(135deg,#F39200,#d26a00); color:#fff; border:none; border-radius:10px; padding:8px 16px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .tour-btns .t-prev { background:#f3f4f6; border:none; border-radius:10px; padding:8px 12px; cursor:pointer; font-family:inherit; color:#374151; }
+    .tour-btns .t-skip { background:none; border:none; color:#9aa3ad; cursor:pointer; font-size:12px; font-family:inherit; }
+    .help-btn { font-size:12px; font-weight:700; border:1px solid #e5e7eb; background:#fff; color:#374151; border-radius:999px; padding:5px 12px; cursor:pointer; font-family:inherit; }
+    .help-btn:hover { border-color:#F39200; color:#c2410c; }
+    .push-pill { font-size:11px; font-weight:600; border:1px solid rgba(0,0,0,.15); border-radius:999px; padding:4px 10px; color:#374151; white-space:nowrap; }
+    /* raport – czyściej */
+    #generateModal .modal { border-radius:16px; }
+    #generateModal input[type=date], #generateModal input[type=text] { border:1px solid #e5e7eb !important; border-radius:10px !important; font-family:inherit; }
+    .rep-seg button { white-space:nowrap; flex:1; }
+    .rep-seg { display:flex; background:#f3f4f6; border-radius:10px; padding:3px; gap:2px; }
+    .rep-seg button { border:none; background:none; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:600; color:#6b7280; cursor:pointer; font-family:inherit; }
+    .rep-seg button.on { background:#fff; color:#c2410c; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+    .rep-list { display:none; }
+    .rep-list.open { display:block; }
+    .rep-toggle { display:flex; align-items:center; gap:8px; cursor:pointer; padding:10px 12px; border:1px solid #e5e7eb; border-radius:12px; background:#f9fafb; font-size:12px; color:#374151; margin-bottom:6px; user-select:none; }
+    .rep-toggle:hover { border-color:#F39200; }
+    .rep-tri { transition: transform .15s; color:#9aa3ad; }
+    .rep-toggle.open .rep-tri { transform: rotate(90deg); }
+    .rep-toggle-hint { margin-left:auto; font-size:11px; color:#9aa3ad; }
+    .rep-list.open { max-height:260px; overflow-y:auto; border:1px solid #e5e7eb; border-radius:12px; background:#fff; }
+    .rep-camp { display:flex; align-items:center; gap:10px; padding:10px 14px; cursor:pointer; font-size:12px; font-weight:700; color:#1f2937; background:#f9fafb; border-top:1px solid #eef0f3; }
+    .rep-row { display:flex; align-items:center; gap:10px; padding:8px 14px 8px 38px; cursor:pointer; font-size:12px; color:#374151; border-top:1px solid #f3f4f6; }
+    .rep-row:hover, .rep-camp:hover { background:#fff7ed; }
+    .rep-row input, .rep-camp input { accent-color:#F39200; }
+    .rep-cnt { margin-left:auto; font-size:10px; color:#9aa3ad; background:#fff; border:1px solid #e5e7eb; border-radius:999px; padding:1px 7px; font-weight:600; }
+    .rep-spend { color:#6b7280 !important; font-variant-numeric: tabular-nums; }
+    .rep-actions { margin-top:6px; text-align:center; }
+    .rep-main { width:100%; padding:14px; border:none; border-radius:12px; background:linear-gradient(135deg,#F39200,#ffb340); color:#1f1f1f; font-size:14px; font-weight:800; cursor:pointer; font-family:inherit; box-shadow:0 6px 16px rgba(243,146,0,.3); }
+    .rep-alt { margin-top:8px; font-size:12px; color:#9aa3ad; }
+    .rep-alt a { color:#4b5563; font-weight:600; text-decoration:none; } .rep-alt a:hover { color:#c2410c; }
+    /* czat – jasny, z delikatnym gradientem */
+    .gchat-header, .comment-panel-header { background: #2C2C2B !important; }
+    .gchat-messages, .comment-list { background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important; background-image: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important; }
+    .gchat-bubble-text { background:#fff !important; box-shadow: 0 1px 2px rgba(0,0,0,.06); border:1px solid #eef0f3; }
+    .gchat-msg.mine .gchat-bubble-text { background: linear-gradient(135deg, #F39200, #ffb340) !important; color:#1f1f1f !important; border:none; }
+    .gchat-avatar { background:#fff !important; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .gchat-divider span { background: transparent !important; color:#9aa3ad; }
+    .comment-item { background:#fff !important; border:1px solid #eef0f3; }
+    .qr-chip { background:#fff !important; border:1px solid #e5e7eb !important; border-radius:999px !important; color:#374151 !important; font-weight:600; }
+    .qr-chip:hover { border-color:#F39200 !important; color:#c2410c !important; }
+    .gchat-input-area textarea, .comment-input-area textarea { border-radius:12px !important; border-color:#e5e7eb !important; }
+    .gchat-send, .comment-send { background: linear-gradient(135deg, #F39200, #d26a00) !important; color:#fff !important; border-radius:10px !important; }
+    .btn-comment { white-space:nowrap; }
+    tr.row-off td { background:#f3f4f6 !important; color:#9ca3af !important; }
+    tr.row-off td * { color:#9ca3af !important; }
+    .off-pill { display:inline-block; margin-left:6px; font-size:10px; font-weight:600; color:#6b7280 !important; background:#e5e7eb; border-radius:999px; padding:1px 8px; vertical-align:middle; }
+    .who { display:inline-block; margin-left:8px; font-size:10px; font-weight:700; border-radius:999px; padding:2px 8px; vertical-align:middle; }
+    .who-K { background:#eef2ff; color:#3730a3; } .who-A { background:#f3f4f6; color:#4b5563; }
+    .al-pop-move { margin-top:8px; }
+    .al-pop-other { margin-top:10px; }
+    .al-pop-other > button { border:1px solid #e5e7eb; background:#fff; border-radius:8px; padding:7px 10px; width:100%; font-size:12px; font-weight:600; color:#374151; cursor:pointer; font-family:inherit; }
+    .al-pop-other textarea { width:100%; min-height:60px; border:1px solid #e5e7eb; border-radius:8px; padding:8px; font-family:inherit; font-size:12px; box-sizing:border-box; }
+    .al-other-save { margin-top:6px; border:none; background:#F39200; color:#fff; border-radius:8px; padding:6px 14px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .al-closed { background:#e5e7eb !important; color:#6b7280 !important; animation:none !important; }
+    .al-muted { color:#9aa3ad !important; text-decoration: line-through; }
+    .al-pop-move button { border:none; background:none; color:#4f46e5; font-size:12px; font-weight:600; cursor:pointer; padding:0; font-family:inherit; }
+    .al-pop-move button:hover { text-decoration:underline; }
+    .al-pop-w { font-size:12px; color:#374151; background:#f9fafb; border-radius:8px; padding:6px 10px; margin-bottom:10px; }
+    #adsTable thead th { position: sticky; top: 0; background: #fff; z-index: 5; }
+    .table-wrap { overflow: visible !important; }
+    .tags-sep { width:1px; height:20px; background:#e5e7eb; margin:0 6px; }
+    .col-tag.prob { border-color:#fecaca; color:#b91c1c; }
+    .col-tag.prob.on { background:#fee2e2; border-color:#dc2626; color:#991b1b; }
+    .tr-up { color:#dc2626; font-weight:800; } .tr-dn { color:#16a34a; font-weight:800; } .tr-eq { color:#9aa3ad; }
+    .al-x { position:absolute; top:8px; right:10px; border:none; background:none; font-size:15px; color:#9aa3ad; cursor:pointer; }
+    .al-x:hover { color:#374151; }
+    .al-pop-h { padding-right:22px; }
+    .al-st { display:block; font-size:10px; color:#6b7280; margin-top:2px; margin-left:34px; }
+    #adsTable thead th { position: relative; }
+    .col-rs { position:absolute; top:0; right:-3px; width:7px; height:100%; cursor:col-resize; z-index:2; }
+    .col-rs:hover { background: rgba(243,146,0,.35); }
+    #adsTable th, #adsTable td { overflow: hidden; text-overflow: ellipsis; }
+    thead tr { background: #fff !important; border-bottom: 2px solid #F39200; }
+    thead th { color: #6b6b69 !important; font-size: 10px !important; letter-spacing: .5px !important; }
+    thead th:hover, thead th.sorted { color: #F39200 !important; }
+    .table-wrap { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.04); border: 1px solid #eee; }
+    .st-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+    .st-on { background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.18); }
+    .st-off { background:#c7c7c7; }
+    .flag { font-size: 14px; margin-right: 3px; }
+    .lvl-label { font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #F39200; margin-bottom: 2px; }
+    .ga-note { font-size: 11px; color: #777; margin: 0 0 8px 4px; }
+    .alert-pill { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+    .alert-red { background: #fdecea; color: #c62828; }
+    .alert-orange { background: #fff6e8; color: #b45309; }
+    .alert-green { background: transparent; color: #2e7d32; padding-left: 0; }
+    .alert-none { background: #f1f1f1; color: #888; font-weight: 600; }
+    .alert-text { font-size: 11px; color: #555; margin-top: 4px; max-width: 260px; white-space: normal; line-height: 1.35; }
+    @keyframes alertPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(229,57,53,.55); } 50% { box-shadow: 0 0 0 7px rgba(229,57,53,0); } }
+    .warn-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#e53935; margin-left:6px; vertical-align:middle; animation: alertPulse 1.4s ease-in-out infinite; }
+    .btn-comment { font-size: 12px !important; padding: 5px 10px !important; }
+    .comment-input-area textarea, .gchat-input-area textarea { min-height: 80px !important; max-height: 200px !important; }
+    .chat-fab { position: fixed; right: 26px; bottom: 26px; z-index: 900; width: 62px; height: 62px; border-radius: 50%; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #F39200 0%, #d26a00 100%);
+      box-shadow: 0 4px 12px rgba(210,106,0,.35); animation: fabBounce 2.6s ease-in-out infinite; padding: 0; }
+    .chat-fab:hover { animation-play-state: paused; transform: scale(1.06); }
+    .fab-badge { position: absolute; top: -3px; right: -3px; min-width: 22px; height: 22px; border-radius: 11px; background: #15803d; color: #fff;
+      font-size: 12px; font-weight: 800; align-items: center; justify-content: center; padding: 0 6px; border: 2px solid #fff; box-sizing: border-box; font-family: inherit; }
+    @keyframes fabBounce { 0%,70%,100% { transform: translateY(0); } 78% { transform: translateY(-9px); } 86% { transform: translateY(0); } 92% { transform: translateY(-4px); } }
     .header {
       background: #111;
       padding: 20px 40px;
@@ -69,7 +291,7 @@
     .token-hint { font-size: 11px; color: #aaa; margin-top: 12px; }
 
     /* ─── MAIN LAYOUT ─── */
-    .main { display: none; padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+    .main { display: none; padding: 32px 40px; max-width: 1900px; margin: 0 auto; }
     .main.visible { display: block; }
 
     /* ─── MAIN TABS ─── */
@@ -237,8 +459,8 @@
     .tip {
       display: inline-flex; align-items: center; justify-content: center;
       width: 14px; height: 14px; border-radius: 50%;
-      background: #444; color: #fff;
-      font-size: 9px; font-weight: 800;
+      background: transparent; color: #F39200; border: 1px solid #f6c27a;
+      font-size: 9px; font-weight: 700;
       cursor: help; margin-left: 4px;
       position: relative;
       overflow: visible;
@@ -618,21 +840,99 @@
     tr.sel-row { background:#fffbf0 !important; }
     tr.camp-header-row.sel-row td { background:#fff3d0 !important; }
   </style>
+<style id="mobileFix">
+.logo, .top-link, .help-btn, .status-text, .push-pill { white-space:nowrap; }
+@media (max-width: 1150px) { #pushBtn, .status-text { display:none !important; } .top-link { padding:8px 8px !important; } }
+@media (max-width: 760px) {
+  html, body { overflow-x:hidden !important; }
+  .header { flex-wrap:wrap !important; padding:12px 14px !important; gap:6px 10px !important; }
+  .logo { font-size:15px !important; }
+  .top-nav { order:3; width:100%; margin:0 !important; overflow-x:auto; }
+  .top-link { padding:8px 10px !important; font-size:13px !important; white-space:nowrap; }
+  .header-right { margin-left:auto; gap:8px !important; }
+  #pushBtn, .status-text, #profileBtn { display:none !important; }
+  .help-btn { font-size:11px !important; padding:5px 10px !important; white-space:nowrap; }
+  .main, #mainDash { padding:14px 12px !important; max-width:100vw !important; box-sizing:border-box; }
+  .date-row { display:flex !important; flex-wrap:wrap !important; gap:6px !important; margin-bottom:14px !important; }
+  .date-btn { padding:7px 12px !important; font-size:12px !important; height:auto !important; border-radius:999px !important; }
+  .btn-generate { margin-left:0 !important; width:100%; padding:10px !important; font-size:13px !important; }
+  .date-custom.open { display:flex !important; flex-wrap:wrap; width:100%; border-radius:14px !important; }
+  .controls { display:grid !important; grid-template-columns:1fr 1fr; gap:8px !important; margin-bottom:16px !important; }
+  .controls .search-wrap { grid-column:1 / -1; min-width:0 !important; }
+  .controls .filter-select { min-width:0 !important; width:100% !important; font-size:12px !important; }
+  .controls > div[style*="relative"] { display:none; }
+  .controls .btn-refresh, .controls .btn-logout { width:100% !important; }
+  .col-tags { flex-wrap:nowrap !important; overflow-x:auto; padding-bottom:4px; }
+  .col-tag { white-space:nowrap; }
+  .table-wrap { overflow:visible !important; border:none !important; background:transparent !important; }
+  #adsTable { min-width:0 !important; width:100% !important; display:block; }
+  #adsTable thead { display:none; }
+  #adsTable tbody { display:block; }
+  #adsTable tbody tr { display:block; background:#fff; border:1px solid #e5e7eb; border-radius:14px; margin-bottom:10px; padding:10px 12px; }
+  #adsTable tbody tr.camp-header-row { background:#f9fafb; }
+  #adsTable tbody td { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:5px 0 !important; border:none !important; white-space:normal; min-width:0 !important; max-width:none !important; font-size:13px; text-align:right; }
+  #adsTable tbody td::before { color:#9aa3ad; font-size:11px; font-weight:600; text-align:left; flex-shrink:0; }
+  #adsTable tbody td:first-child { display:none; }
+  #adsTable tbody td:nth-child(2) { display:block; text-align:left; padding-bottom:8px !important; border-bottom:1px solid #f3f4f6 !important; margin-bottom:4px; }
+  #adsTable tbody td:nth-child(2)::before { content:none; }
+  #adsTable tbody td:empty, #adsTable tbody td:has(> .muted:only-child) { display:none; }
+  #adsTable tbody td:nth-child(4)::before { content:'Budżet dzienny'; }
+  #adsTable tbody td:nth-child(5)::before { content:'Wydano'; }
+  #adsTable tbody td:nth-child(6)::before { content:'Wyświetlenia'; }
+  #adsTable tbody td:nth-child(7)::before { content:'Kliknięcia'; }
+  #adsTable tbody td:nth-child(8)::before { content:'Koszt kliknięcia'; }
+  #adsTable tbody td:nth-child(9)::before { content:'Aplikacje'; }
+  #adsTable tbody td:nth-child(10)::before { content:'Koszt kandydata'; }
+  #adsTable tbody td:nth-child(11)::before { content:'Otworzyli formularz'; }
+  #adsTable tbody td:nth-child(12)::before { content:'Kraje'; }
+  #adsTable tbody td:nth-child(13)::before { content:'Uwagi'; }
+  #adsTable tbody td:nth-child(14)::before { content:'Co zrobić?'; }
+  #adsTable tbody td:nth-child(14) { flex-wrap:wrap; }
+  .al-short { display:inline !important; } .who { display:inline-block !important; }
+  .chat-fab { right:14px !important; bottom:14px !important; width:54px !important; height:54px !important; }
+  .al-pop { width:calc(100vw - 24px) !important; left:12px !important; }
+  .tour-card { width:calc(100vw - 28px) !important; left:14px !important; }
+  #generateModal .modal { width:calc(100vw - 20px) !important; max-width:none !important; padding:18px !important; }
+  .gchat-panel, .comment-panel { width:100vw !important; max-width:100vw !important; }
+  .gchat-header, .comment-panel-header { padding:12px 14px !important; }
+  .gchat-bubble { max-width:78vw !important; }
+  .qr-chip { font-size:11px !important; }
+  .gchat-input-area, .comment-input-area { padding:10px 12px !important; }
+  .top-nav { overflow:visible !important; flex-wrap:wrap; }
+  .top-dd { position:static !important; }
+  .top-dd-menu { position:fixed !important; left:12px !important; right:12px !important; top:104px !important; min-width:0 !important; z-index:2000 !important; }
+}
+</style>
 </head>
 <body>
 
 <!-- HEADER -->
 <div class="header">
   <div class="logo">t2w <span>Ads Dashboard</span></div>
+  <nav class="top-nav">
+    <button class="top-link active" id="nav-meta" onclick="switchTab('meta')">Meta Ads</button>
+    <button class="top-link" id="nav-google" onclick="switchTab('google')">Google Ads</button>
+    <div class="top-dd">
+      <button class="top-link" onclick="this.parentNode.classList.toggle('open')">Przydatne linki ▾</button>
+      <div class="top-dd-menu">
+        <div class="dd-head">Przydatne linki</div>
+        <a href="https://time2work.pl/" target="_blank" rel="noopener"><span class="dd-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="dd-txt"><b>time2work.pl</b><small>Strona z ofertami pracy</small></span></a>
+        <a href="https://flex.time2work.pl/" target="_blank" rel="noopener"><span class="dd-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6 6 0 0 0-4-5.6"/></svg></span><span class="dd-txt"><b>Flex</b><small>System rekrutacji – kandydaci</small></span></a>
+        <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=1646465662326629" target="_blank" rel="noopener"><span class="dd-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="dd-txt"><b>Meta Ads Manager</b><small>Ustawienia kampanii i reklam</small></span></a>
+        <a href="https://business.facebook.com/business-support-home/?business_id=1505247756448421" target="_blank" rel="noopener"><span class="dd-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="dd-txt"><b>Jakość konta Meta</b><small>Odrzucone reklamy i ograniczenia</small></span></a>
+      </div>
+    </div>
+  </nav>
   <div class="header-right">
-    <button class="bell-btn" id="bellBtn" onclick="toggleGlobalChat()" title="Czat i powiadomienia">
-      🔔
+    <button class="help-btn" onclick="startTour(true)" title="Krótki przewodnik po dashboardzie">Jak to działa?</button>
+    <button class="bell-btn icon-btn" id="bellBtn" onclick="toggleGlobalChat()" title="Czat">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
       <span class="bell-badge" id="bellBadge" style="display:none">0</span>
     </button>
     <button class="bell-btn" id="pushBtn" onclick="enablePush()" title="Włącz powiadomienia push" style="font-size:16px;display:none">🔕</button>
     <button class="bell-btn" id="profileBtn" onclick="changeProfile()" title="Zmień awatar / imię" style="font-size:18px">🦊</button>
     <div class="status-dot" id="statusDot"></div>
-    <div class="status-text" id="statusText">Niepołączono</div>
+    <div class="status-text" id="statusText">Brak połączenia z Meta</div>
   </div>
 </div>
 
@@ -667,7 +967,7 @@
 </div>
 
 <!-- TABS -->
-<div class="main-tabs" id="mainTabs" style="display:none">
+<div class="main-tabs" id="mainTabs" style="display:none !important">
   <button class="main-tab active" id="tab-meta" onclick="switchTab('meta')">Meta Ads</button>
   <button class="main-tab" id="tab-google" onclick="switchTab('google')">Google Ads</button>
 </div>
@@ -684,11 +984,10 @@
     <button class="date-btn" id="btn-last_7d" onclick="setRange('last_7d', this)">7 dni</button>
     <button class="date-btn" id="btn-last_30d" onclick="setRange('last_30d', this)">30 dni</button>
     <button class="date-btn" id="btn-this_month" onclick="setRange('this_month', this)">Ten miesiąc</button>
+    <button class="date-btn" id="btn-custom" onclick="document.getElementById('dateCustomWrap').classList.toggle('open')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px;margin-right:5px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Własne daty</button>
     <div class="date-custom" id="dateCustomWrap">
-      <span>📅</span>
-      <input type="date" id="dateFrom" onchange="setCustomRange()"/>
-      <span>—</span>
-      <input type="date" id="dateTo" onchange="setCustomRange()"/>
+      <label>od<button type="button" class="cal-btn" onclick="openPicker('dateFrom')" title="Wybierz datę"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" onclick="openPicker('dateFrom')" onchange="setCustomRange()"/></label>
+      <label>do<button type="button" class="cal-btn" onclick="openPicker('dateTo')" title="Wybierz datę"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" onclick="openPicker('dateTo')" onchange="setCustomRange()"/></label>
     </div>
     <button class="btn-generate" onclick="openGenerateModal()" style="margin-left:auto">📄 Generuj raport</button>
   </div>
@@ -701,7 +1000,7 @@
       <div class="c-sub" id="cardSpendSub">w wybranym okresie</div>
     </div>
     <div class="card">
-      <div class="c-label">Aktywne zestawy</div>
+      <div class="c-label">Aktywne grupy reklam</div>
       <div class="c-val" id="cardActive">—</div>
       <div class="c-sub">z <span id="cardTotal">—</span> wszystkich</div>
     </div>
@@ -720,7 +1019,7 @@
   <!-- CONTROLS -->
   <div class="controls">
     <div class="search-wrap">
-      <span class="search-icon">🔍</span>
+      <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
       <input type="text" class="search-input" id="searchInput" placeholder="Szukaj kampanii lub zestawu reklam..." oninput="filterTable()"/>
     </div>
     <select class="filter-select" id="filterStatus" onchange="filterTable()">
@@ -732,7 +1031,7 @@
       <option value="">Wszystkie kampanie</option>
     </select>
     <div style="position:relative">
-      <button class="btn-refresh" id="colToggleBtn" onclick="toggleColPanel()" style="background:#fff;border:1px solid #ddd;color:#444">⚙ Kolumny</button>
+      <button class="btn-refresh" id="colToggleBtn" onclick="toggleColPanel()" style="display:none">⚙ Kolumny</button>
       <div id="colPanel" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #e0e0e0;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.12);padding:12px 16px;z-index:200;min-width:200px">
         <div style="font-size:11px;font-weight:700;color:#999;text-transform:uppercase;margin-bottom:10px">Widoczne kolumny</div>
         <div id="colCheckboxes" style="display:flex;flex-direction:column;gap:7px"></div>
@@ -741,7 +1040,7 @@
         </div>
       </div>
     </div>
-    <button class="btn-refresh" onclick="loadData()">↻ Odśwież</button>
+    <button class="btn-refresh btn-soft" onclick="loadData()" title="Pobierz najnowsze dane z Meta">↻ Odśwież dane</button>
     <button class="btn-logout" onclick="logout()">Wyloguj</button>
   </div>
   <style id="colHideStyle"></style>
@@ -750,15 +1049,15 @@
   <div class="modal-overlay" id="generateModal" onclick="closeGenerateModal(event)">
     <div class="modal" style="max-width:480px">
       <button class="modal-close" onclick="document.getElementById('generateModal').classList.remove('visible')">✕</button>
-      <div class="modal-title">📄 Generuj raport HTML</div>
-      <div class="modal-sub">Raport zostanie pobrany jako plik .html</div>
+      <div class="modal-title">Raport z reklam</div>
+      <div class="modal-sub">Wybierz okres i grupy reklam – dostaniesz link do raportu albo PDF.</div>
       <div style="margin-top:20px;display:flex;flex-direction:column;gap:14px;">
         <div>
           <label style="font-size:12px;font-weight:700;color:#555;display:block;margin-bottom:6px">Okres raportu</label>
           <div style="display:flex;gap:8px;align-items:center">
-            <input type="date" id="repFrom" style="padding:10px;border:2px solid #e0e0e0;border-radius:8px;font-size:13px;flex:1;outline:none"/>
+            <button type="button" class="cal-btn" onclick="openPicker('repFrom')" title="Wybierz datę"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="repFrom" onclick="openPicker('repFrom')" style="padding:10px;border:2px solid #e0e0e0;border-radius:8px;font-size:13px;flex:1;outline:none"/>
             <span style="color:#aaa">—</span>
-            <input type="date" id="repTo" style="padding:10px;border:2px solid #e0e0e0;border-radius:8px;font-size:13px;flex:1;outline:none"/>
+            <button type="button" class="cal-btn" onclick="openPicker('repTo')" title="Wybierz datę"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="repTo" onclick="openPicker('repTo')" style="padding:10px;border:2px solid #e0e0e0;border-radius:8px;font-size:13px;flex:1;outline:none"/>
           </div>
         </div>
         <div>
@@ -766,26 +1065,22 @@
           <input type="text" id="repTitle" placeholder="np. Maj 2026" style="width:100%;padding:10px;border:2px solid #e0e0e0;border-radius:8px;font-size:13px;outline:none"/>
         </div>
         <div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-            <label style="font-size:12px;font-weight:700;color:#555">Kampanie i zestawy reklam</label>
-            <div style="display:flex;gap:6px">
-              <button onclick="repSelectAll('active')" style="font-size:11px;padding:3px 8px;border:1px solid #F5A000;border-radius:5px;background:#fff8ee;color:#c67000;cursor:pointer;font-weight:700">✓ Aktywne</button>
-              <button onclick="repSelectAll('all')" style="font-size:11px;padding:3px 8px;border:1px solid #ddd;border-radius:5px;background:#fff;color:#666;cursor:pointer">Wszystkie</button>
-              <button onclick="repSelectAll('none')" style="font-size:11px;padding:3px 8px;border:1px solid #ddd;border-radius:5px;background:#fff;color:#666;cursor:pointer">Wyczyść</button>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px">
+            <label style="font-size:12px;font-weight:700;color:#555">Które grupy reklam?</label>
+            <div class="rep-seg">
+              <button class="on" onclick="repSeg(this);repSelectSpent()" title="Wszystkie grupy, które wydały pieniądze w wybranym okresie – także te już wyłączone">Wszystkie z wydatkami</button>
+              <button onclick="repSeg(this);repSelectAll('active')" title="Tylko te, które są aktywne teraz">Aktywne teraz</button>
+              <button onclick="repSeg(this);repSelectAll('all')">Wszystkie</button>
             </div>
           </div>
-          <div id="repCampList" style="max-height:240px;overflow-y:auto;border:1px solid #e8e8e8;border-radius:8px;background:#fafafa"></div>
+          <div class="rep-toggle" onclick="this.classList.toggle('open');document.getElementById('repCampList').classList.toggle('open')">
+            <span class="rep-tri">▸</span><span id="repSpentInfo">Lista grup</span><span class="rep-toggle-hint">pokaż / ukryj</span>
+          </div>
+        <div id="repCampList" class="rep-list"></div>
         </div>
-        <div style="display:flex;gap:10px;margin-top:4px">
-          <button onclick="generateReport('html')" style="flex:1;padding:14px;background:#F5A000;color:#111;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer">
-            ⬇ Pobierz HTML
-          </button>
-          <button onclick="generateReport('pdf')" style="flex:1;padding:14px;background:#111;color:#F5A000;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer">
-            🖨️ Otwórz do PDF
-          </button>
-          <button onclick="generateReport('link')" style="flex:1;padding:14px;background:#1a7f37;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer">
-            🔗 Generuj link
-          </button>
+        <div class="rep-actions">
+          <button class="rep-main" onclick="generateReport('link')">Utwórz link do raportu</button>
+          <div class="rep-alt">albo: <a href="#" onclick="generateReport('pdf');return false">PDF</a> · <a href="#" onclick="generateReport('html');return false">plik HTML</a></div>
         </div>
         <div id="repLoader" style="display:none;text-align:center;color:#aaa;font-size:13px">
           <div style="display:inline-block;width:24px;height:24px;border:3px solid #f0f0f0;border-top-color:#F5A000;border-radius:50%;animation:spin 0.8s linear infinite;margin-right:8px;vertical-align:middle"></div>
@@ -796,7 +1091,7 @@
   </div>
 
   <!-- TABLE -->
-  <div class="section-title">Zestawy reklam</div>
+  <div class="section-title">Kampanie i grupy reklam</div>
   <!-- SELECTION BAR -->
   <div class="sel-bar" id="selBar">
     <span class="sel-bar-count" id="selCount">0 zaznaczonych</span>
@@ -810,6 +1105,8 @@
     </div>
     <button class="sel-clear" onclick="clearSelection()">✕ Wyczyść</button>
   </div>
+  <div class="daily-box" id="dailyBox" style="display:none"></div>
+  <div class="col-tags" id="colTags"></div>
   <div class="table-wrap">
     <div class="loader" id="loader">
       <div class="spin"></div><br/>Pobieranie danych z Meta Ads...
@@ -820,18 +1117,19 @@
       <thead>
         <tr>
           <th style="width:30px"><input type="checkbox" class="row-cb" id="cbAll" onclick="toggleSelectAll(this)" title="Zaznacz wszystkie"/></th>
-          <th onclick="sortTable('campaign_name')">Kampania ↕</th>
-          <th onclick="sortTable('name')">Zestaw reklam ↕</th>
-          <th>Reklama</th>
-          <th>Status</th>
-          <th onclick="sortTable('daily_budget')">Budżet/dzień ↕</th>
-          <th onclick="sortTable('spend')">Wydane ↕</th>
-          <th onclick="sortTable('impressions')">Wyświetlenia ↕</th>
-          <th onclick="sortTable('clicks')">Kliknięcia ↕</th>
-          <th onclick="sortTable('cpc')">CPC ↕<span class="tip" data-tip="Cost Per Click — koszt jednego kliknięcia w reklamę">?</span></th>
-          <th onclick="sortTable('leads')">📋 Aplikacje ↕<span class="tip" data-tip="Konwersje z piksela: wypełnione formularze, aplikacje do bazy kandydatów (wszystkie kroki)">?</span></th>
-          <th onclick="sortTable('calls')">📞 Telefony ↕<span class="tip" data-tip="Kliknięcia w przycisk 'Zadzwoń' w reklamie (Click-to-Call). Działa tylko gdy reklama ma przycisk połączenia.">?</span></th>
-          <th>💬</th>
+          <th onclick="sortTable('campaign_name')">Kampania → grupa reklam ↕<span class="tip" data-tip="Kliknij kampanię (wiersz z ▶), żeby zobaczyć jej grupy reklam. Każda grupa to zwykle jedna oferta pracy.">?</span></th>
+          <th>Podgląd</th>
+          <th onclick="sortTable('daily_budget')">Budżet dzienny ↕</th>
+          <th onclick="sortTable('spend')">Wydano ↕</th>
+          <th onclick="sortTable('impressions')">Wyświetlenia ↕<span class="tip" data-tip="Ile razy reklama pokazała się ludziom.">?</span></th>
+          <th onclick="sortTable('clicks')">Kliknięcia ↕<span class="tip" data-tip="Ile razy ktoś kliknął w reklamę.">?</span></th>
+          <th onclick="sortTable('cpc')">Koszt kliknięcia ↕<span class="tip" data-tip="Ile średnio płacimy za jedno kliknięcie w reklamę.">?</span></th>
+          <th onclick="sortTable('leads')">Aplikacje · telefony ↕<span class="tip" data-tip="📋 wysłane formularze na stronie (Meta) · 📞 kliknięcia w przycisk Zadzwoń w reklamie.">?</span></th>
+          <th onclick="sortTable('cpa')">Koszt kandydata ↕<span class="tip" data-tip="Ile kosztuje jedna aplikacja: wydano ÷ aplikacje. Im mniej, tym lepiej.">?</span></th>
+          <th onclick="sortTable('ga_open')">Otworzyli formularz* ↕<span class="tip" data-tip="Google Analytics w wybranym okresie, ze WSZYSTKICH źródeł (Meta, Google, wejścia bezpośrednie), dlatego więcej niż aplikacji z reklamy. Przybliżone: GA nie widzi osób bez zgody na cookies.">?</span></th>
+          <th>Kraje*<span class="tip" data-tip="Skąd są osoby, które otworzyły formularz (Google Analytics, przybliżone).">?</span></th>
+          <th style="text-align:center">Uwagi<span class="tip" data-tip="Zgłoś uwagę do konkretnej grupy reklam (np. zmiana stawki, wyłączenie). Trafi na czat i na maila.">?</span></th>
+          <th onclick="sortTable('alert')">Co zrobić? ↕<span class="tip" data-tip="Przegląd codziennie o 9:00, ocena na podstawie ostatnich 30 dni. Czerwone = wymaga uwagi, pomarańczowe = do przemyślenia, zielone = OK.">?</span></th>
         </tr>
       </thead>
       <tbody id="tableBody"></tbody>
@@ -840,15 +1138,25 @@
 
 </div>
 
+<button class="chat-fab" onclick="toggleGlobalChat()" title="Czat – napisz wiadomość">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.3 1.2 4.4 3.2 5.8L4.5 21l4.4-2.3c1 .3 2 .4 3.1.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/><circle cx="8" cy="11" r="1.3" fill="#F39200"/><circle cx="12" cy="11" r="1.3" fill="#F39200"/><circle cx="16" cy="11" r="1.3" fill="#F39200"/></svg>
+  <span class="fab-badge" id="fabBadge" style="display:none">0</span>
+</button>
+<script>
+  // licznik nowych wiadomości na kółku czatu = ten sam co przy dzwonku
+  (function(){ const src = document.getElementById('bellBadge'), dst = () => document.getElementById('fabBadge');
+    if (!src) return; const sync = () => { const d = dst(); if (!d) return; d.textContent = src.textContent; d.style.display = (src.style.display === 'none' || src.textContent === '0' || !src.textContent) ? 'none' : 'flex'; };
+    new MutationObserver(sync).observe(src, { attributes: true, childList: true, characterData: true, subtree: true }); setTimeout(sync, 500); })();
+</script>
 <!-- GLOBAL CHAT PANEL -->
 <div class="gchat-overlay" id="gchatOverlay" onclick="toggleGlobalChat()"></div>
 <div class="gchat-panel" id="gchatPanel">
   <div class="gchat-header">
     <div class="gchat-header-title">
-      <h3>💬 Czat & Powiadomienia</h3>
-      <p>Komentarze do zestawów + wiadomości ogólne</p>
+      <h3>Czat</h3>
+      <p>Wiadomości i uwagi do grup reklam</p>
     </div>
-    <button onclick="changeProfile()" title="Zmień profil" style="background:none;border:none;cursor:pointer;font-size:18px;padding:4px 6px;border-radius:8px;color:#fff;transition:background .15s" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='none'">✏️</button>
+    <button onclick="changeProfile()" title="Zmień swoje imię i awatar w czacie" class="gchat-me">Mój profil</button>
     <button class="gchat-close" onclick="toggleGlobalChat()">✕</button>
   </div>
   <div class="gchat-messages" id="gchatMessages">
@@ -903,7 +1211,7 @@
   <div class="comment-panel">
     <div class="comment-panel-header">
       <div class="comment-panel-titles">
-        <div class="comment-panel-title">💬 Komentarze</div>
+        <div class="comment-panel-title">Uwagi do grupy</div>
         <div class="comment-panel-sub" id="commentPanelSub">—</div>
       </div>
       <button class="comment-panel-close" onclick="closeComments()">✕</button>
@@ -1018,7 +1326,7 @@
     <div style="font-size:13px;color:#666;flex:1" id="gControlsLabel">🔵 Dane Google Ads — wprowadź ręcznie</div>
     <button onclick="addGoogleTabRow()" style="padding:10px 18px;background:#F5A000;color:#111;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">+ Dodaj kampanię</button>
     <button onclick="saveGoogleData()" style="padding:10px 18px;background:#111;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">💾 Zapisz</button>
-    <button onclick="refreshGoogleData(this)" style="padding:10px 18px;background:#333;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">↻ Odśwież</button>
+    <button class="btn-refresh btn-soft" onclick="refreshGoogleData(this)">↻ Odśwież dane</button>
     <button onclick="openGoogleReportModal()" style="padding:10px 18px;background:#111;color:#F5A000;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">📄 Generuj raport</button>
   </div>
 
@@ -1107,7 +1415,10 @@
   function getToken() { return localStorage.getItem('meta_token') || sessionStorage.getItem('meta_token'); }
 
   // ─── TABS ───
+  document.addEventListener('click', e => { document.querySelectorAll('.top-dd.open').forEach(d => { if (!d.contains(e.target)) d.classList.remove('open'); }); });
+  function openPicker(id) { const el = document.getElementById(id); try { el.showPicker(); } catch(e) { el.focus(); } }
   function switchTab(tab) {
+    ['meta','google'].forEach(t => document.getElementById('nav-' + t)?.classList.toggle('active', t === tab));
     document.getElementById('tab-meta').classList.toggle('active', tab === 'meta');
     document.getElementById('tab-google').classList.toggle('active', tab === 'google');
     document.getElementById('mainDash').classList.toggle('visible', tab === 'meta');
@@ -1179,7 +1490,7 @@
     const { since, until } = getDateRange(currentRange);
 
     try {
-      const fields = 'name,status,daily_budget,campaign_id,campaign{name},created_time,start_time';
+      const fields = 'name,status,effective_status,daily_budget,campaign_id,campaign{name},created_time,start_time,learning_stage_info,ads.limit(50){effective_status}';
       const insightFields = 'spend,impressions,clicks,cpc,cpm,actions';
       const datePreset = `{"since":"${since}","until":"${until}"}`;
 
@@ -1194,6 +1505,7 @@
       if (json.error) throw new Error(json.error.message);
 
       allData = json.data || [];
+      await loadAlertData(token);
       if (!document.getElementById('filterStatus').value) {
         document.getElementById('filterStatus').value = 'ACTIVE';
       }
@@ -1206,6 +1518,250 @@
       showError('Błąd API: ' + e.message);
     }
   }
+
+
+  // ─── ANALIZA: ALERTY Z OSTATNICH 30 DNI + DANE GA ───
+  let alert30 = {};   // adsetId -> {spend, impr, clicks, leads}
+  let gaOffers = null; // kod oferty -> {opened, sent, countries:[[kraj, liczba]]} (30 dni, zapas)
+  let gaDaily = null;
+  let prevCpa = {};
+  function trendCell(id, cpa) {
+    const p = prevCpa[id]; if (!p || !cpa) return '';
+    const ch = (cpa - p) / p; if (Math.abs(ch) < 0.1) return ' <span class="tr-eq" title="Podobnie jak w poprzednim okresie">→</span>';
+    return ch > 0 ? ` <span class="tr-up" title="Drożej niż w poprzednim okresie (${p.toFixed(0)} zł)">↑</span>` : ` <span class="tr-dn" title="Taniej niż w poprzednim okresie (${p.toFixed(0)} zł)">↓</span>`;
+  }  // kod -> { 'YYYY-MM-DD': {o, s, c:{ISO: n}} }
+  const flag = iso => iso && iso.length===2 ? String.fromCodePoint(...[...iso.toUpperCase()].map(ch => 127397 + ch.charCodeAt(0))) : '🏳️';
+  const CNAME = {PL:'Polska',IN:'Indie',UA:'Ukraina',KE:'Kenia',PH:'Filipiny',SA:'Arabia Saud.',BD:'Bangladesz',PK:'Pakistan',NP:'Nepal',AE:'ZEA',QA:'Katar',CN:'Chiny',NG:'Nigeria',ET:'Etiopia',AL:'Albania',EG:'Egipt',MA:'Maroko',DE:'Niemcy',GB:'W. Brytania',US:'USA',ZA:'RPA',BY:'Białoruś',GE:'Gruzja',UZ:'Uzbekistan',VN:'Wietnam',ID:'Indonezja',LK:'Sri Lanka',TN:'Tunezja',HK:'Hongkong'};
+
+  async function loadAlertData(token) {
+    try {
+      const url = `https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets`
+        + `?fields=insights.date_preset(last_30d){spend,impressions,clicks,actions}&limit=200&access_token=${token}`;
+      const j = await (await fetch(url)).json();
+      alert30 = {};
+      // poprzedni okres tej samej długości – do strzałek ↑/↓ przy koszcie kandydata
+      try {
+        const { since, until } = getDateRange(currentRange);
+        const d0 = new Date(since), d1 = new Date(until), len = Math.round((d1 - d0) / 864e5) + 1;
+        const pu = new Date(d0); pu.setDate(pu.getDate() - 1); const ps = new Date(pu); ps.setDate(ps.getDate() - len + 1);
+        const f = x => x.toISOString().slice(0,10);
+        const tr = encodeURIComponent(`{"since":"${f(ps)}","until":"${f(pu)}"}`);
+        const pj = await (await fetch(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets?fields=insights.time_range(${tr}){spend,actions}&limit=200&access_token=${token}`)).json();
+        prevCpa = {};
+        (pj.data || []).forEach(d => { const i = d.insights?.data?.[0]; const l = getLeads(i); if (i && l > 0) prevCpa[d.id] = parseFloat(i.spend||0) / l; });
+      } catch(e) { prevCpa = {}; }
+      (j.data || []).forEach(d => {
+        const i = d.insights?.data?.[0];
+        alert30[d.id] = { spend: i ? parseFloat(i.spend||0) : 0, impr: i ? parseInt(i.impressions||0) : 0,
+                          clicks: i ? parseInt(i.clicks||0) : 0, leads: getLeads(i) };
+      });
+    } catch(e) { console.warn('alert30', e); }
+    try { ASSIGN = (await (await fetch(`${FB_URL}/comments/_assign.json`)).json()) || {}; } catch(e) { ASSIGN = {}; }
+    try { DECIDED = (await (await fetch(`${FB_URL}/comments/_decided.json`)).json()) || {}; } catch(e) { DECIDED = {}; }
+    setTimeout(notifyNewAlerts, 1500);
+    try {
+      const dv = await (await fetch(`${FB_URL}/comments/_daily.json`)).json();
+      const box = document.getElementById('dailyBox');
+      if (dv && dv.text && box) {
+        const dt = new Date(dv.ts || Date.now());
+        box.innerHTML = `<div class="daily-h">Przegląd z ${dt.toLocaleDateString('pl-PL')} ${dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</div><div class="daily-t">${dv.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div>`;
+        box.style.display = 'block';
+      }
+    } catch(e) {}
+    try {
+      const g = await (await fetch('google_data.json?t=' + Date.now())).json();
+      gaOffers = g.ga_offers?.offers || null;
+      gaDaily = g.ga_offers_daily || null;
+    } catch(e) { gaOffers = null; }
+  }
+
+  function offerCode(d) { const m = (d.name||'').match(/^\s*(\d{3,4})/); return m ? m[1] : null; }
+  function gaFor(d) {
+    const c = offerCode(d); if (!c) return null;
+    if (gaDaily) {
+      const days = gaDaily[c]; if (!days) return null;
+      const { since, until } = getDateRange(currentRange);
+      let o = 0, se = 0; const cc = {};
+      Object.entries(days).forEach(([dt, v]) => { if (dt >= since && dt <= until) { o += v.o||0; se += v.s||0; Object.entries(v.c||{}).forEach(([k,n]) => cc[k] = (cc[k]||0) + n); } });
+      if (!o && !se) return null;
+      return { opened: o, sent: se, countries: Object.entries(cc).sort((a,b) => b[1]-a[1]) };
+    }
+    return gaOffers ? gaOffers[c] || null : null;
+  }
+  function gaOpenCell(d) {
+    const g = gaFor(d);
+    if (!g) return '<span class="muted">—</span>';
+    return `<span class="num" style="color:#6a1b9a;font-weight:700">${g.opened}</span><div style="font-size:10px;color:#999">wysłali: ${g.sent}</div>`;
+  }
+  function campGaOpen(items) {
+    const seen = {}; let t = 0, any = false;
+    items.forEach(d => { const c = offerCode(d), g = gaFor(d); if (g && !seen[c]) { seen[c]=1; t += g.opened; any = true; } });
+    return any ? `<span class="num" style="color:#6a1b9a;font-weight:700">${t}</span>` : '<span class="muted">—</span>';
+  }
+  function gaCountries(d) {
+    const g = gaFor(d);
+    if (!g || !g.countries?.length) return '<span class="muted">—</span>';
+    return g.countries.slice(0,3).map(([k,v]) => `<span title="${CNAME[k]||k}"><span class="flag">${flag(k)}</span>${v}</span>`).join(' &nbsp;');
+  }
+
+  // Reguły (ostatnie 30 dni, tylko aktywne grupy). Proste i ostrożne – żeby nie wymyślać problemów.
+  let ASSIGN = {};
+  function getAlert(d) {
+    const a = getAlertRaw(d);
+    if (a.r && ASSIGN[d.id + '_' + a.r]) a.who = ASSIGN[d.id + '_' + a.r];
+    if (decOf(d, a)) { a.closed = true; a.openLevel = a.level; a.level = 'done'; }
+    return a;
+  }
+  function getAlertRaw(d) {
+    if (d.status !== 'ACTIVE') return { level: 'none', title: '', text: '' };
+    const a = alert30[d.id] || { spend: 0, impr: 0, clicks: 0, leads: 0 };
+    const budget = d.daily_budget ? parseInt(d.daily_budget)/100 : 0;
+    const ageDays = (Date.now() - new Date(d.start_time || d.created_time || Date.now()).getTime()) / 864e5;
+    const rejected = (d.ads?.data || []).filter(x => x.effective_status === 'DISAPPROVED').length;
+    const learnFail = d.learning_stage_info?.status === 'FAIL';
+    const cpa = a.leads > 0 ? a.spend / a.leads : null;
+    const z = v => v.toFixed(0) + ' zł';
+
+    if (rejected > 0) return { level: 'red', who:'A', r:'rej', title: `Meta odrzuciła ${rejected} ${rejected===1?'reklamę':'reklamy'}`,
+      text: 'Trzeba usunąć z reklamy liczbę godzin pracy i opłaty pracownika (np. za zakwaterowanie) i dodać nową reklamę.' };
+    if (ageDays >= 3 && a.impr === 0) return { level: 'red', who:'A', r:'noimp', title: 'Reklama się nie wyświetla',
+      text: 'Trzeba sprawdzić, czy inna grupa z tymi samymi odbiorcami jej nie wypiera, i czy reklamy nie są odrzucone.' };
+    if (a.spend >= 150 && a.leads === 0) return { level: 'red', who:'K', r:'noapp', title: `Brak aplikacji za ${z(a.spend)}`,
+      text: 'Trzeba wyłączyć grupę albo zmienić reklamę. Taniej może być na OLX (ok. 270 zł/mies.).' };
+    if (learnFail && budget < 15) return { level: 'orange', who:'K', r:'budget', title: 'Za mały budżet',
+      text: `Przy ${z(budget)}/dzień Meta nie kończy fazy nauki. Trzeba podnieść budżet do min. 15 zł/dzień albo przenieść ofertę na OLX.` };
+    if (cpa !== null && cpa > 100 && a.spend >= 100) return { level: 'orange', who:'K', r:'cpa', title: `Drogi kandydat: ${z(cpa)}`,
+      text: 'Jedna aplikacja kosztuje ponad 100 zł. Warto rozważyć OLX albo nową reklamę.' };
+    if (learnFail) return { level: 'orange', who:'K', r:'learn', title: 'Faza nauki ograniczona',
+      text: 'Meta ma za mało aplikacji, żeby się nauczyć. Pomóc może wyższy budżet albo szersza grupa odbiorców.' };
+    if (cpa !== null && cpa <= 40 && a.leads >= 3 && budget <= 10) return { level: 'green', who:'K', r:'cheap', title: `Tani kandydat: ${z(cpa)}`,
+      text: 'Działa dobrze przy małym budżecie – warto podnieść budżet.' };
+    if (ageDays < 7) return { level: 'none', title: 'Nowa', text: '' };
+    return { level: 'green', title: 'OK', text: '' };
+  }
+  function alertCell(d) {
+    const a = getAlert(d);
+    if (a.closed) { const id0 = 'al_' + d.id; ALERTS[id0] = { d, a }; return `<button class="al-ico al-closed" onclick="event.stopPropagation();openAlert('${id0}', this)" title="Zamknięte – kliknij, żeby zobaczyć">✓</button><span class="al-short al-muted">${a.title}</span><span class="al-st" id="st_${id0}">${decLabel(d, a)}</span>`; }
+    if (a.level === 'none') return a.title ? `<span class="al-new">${a.title}</span>` : '';
+    if (a.level === 'green' && !a.text) return '<span class="al-ok" title="Wszystko w porządku">✓</span>';
+    const id = 'al_' + d.id;
+    ALERTS[id] = { d, a };
+    return `<button class="al-ico al-${a.level}" onclick="event.stopPropagation();openAlert('${id}', this)" title="Kliknij, żeby zobaczyć szczegóły">${a.level==='green' ? '↑' : '!'}</button><span class="al-short">${a.title}</span>${whoTag(a)}<span class="al-st" id="st_${id}">${decLabel(d, a)}</span>`;
+  }
+  function campAlertCell(items) {
+    const r = items.filter(d => getAlert(d).level==='red').length, o = items.filter(d => getAlert(d).level==='orange').length;
+    if (!r && !o) return '<span class="al-ok">✓</span>';
+    return `<span class="al-sum">${r ? `<span class="al-dot al-red-dot"></span>${r}` : ''}${o ? ` <span class="al-dot al-orange-dot"></span>${o}` : ''}</span>`;
+  }
+  const ALERTS = {};
+  const WHO = { A: { name: 'Anastasiia', role: 'zajmuje się (ustawienia reklamy)' }, K: { name: 'Kuba', role: 'decyzja (budżet / OLX / wyłączenie)' } };
+  const whoTag = a => a.who ? `<span class="who who-${a.who}" title="${WHO[a.who].name} – ${WHO[a.who].role}">→ ${WHO[a.who].name}</span>` : '';
+  let onlyProblems = false;
+  let DECIDED = {};
+  const DEC_TXT = { yes: '✓ zatwierdzone', no: '✕ odrzucone', done: '✓ zrobione', other: '✓ rozwiązane inaczej' };
+  function decOf(d, a) { const v = a.r && DECIDED[d.id + '_' + a.r]; return (v && Date.now() - v.ts < 14 * 864e5) ? v : null; }
+  function decLabel(d, a) { const v = decOf(d, a); return v ? DEC_TXT[v.s] + (v.note ? ': ' + v.note : '') : ''; }
+  function openAlert(id, btn) {
+    closeAlert();
+    const { d, a } = ALERTS[id];
+    const box = document.createElement('div');
+    box.className = 'al-pop'; box.id = 'alPop';
+    if (a.closed) {
+      const v = decOf(d, a);
+      box.innerHTML = `<button class="al-x" onclick="closeAlert()" title="Zamknij">✕</button><div class="al-pop-h">${a.title}</div><div class="al-pop-g">${d.name}</div>
+        <div class="al-pop-t">${DEC_TXT[v.s]}${v.note ? ': ' + v.note : ''}<br><span style="color:#9aa3ad;font-size:11px">${v.nick || ''}, ${new Date(v.ts).toLocaleDateString('pl-PL')} · wróci za 14 dni, jeśli problem nadal będzie</span></div>
+        <div class="al-pop-move"><button onclick="reopenAlert('${id}')">↺ Otwórz ponownie</button></div>`;
+      document.body.appendChild(box); const r0 = btn.getBoundingClientRect();
+      box.style.top = (window.scrollY + r0.bottom + 8) + 'px'; box.style.left = Math.max(12, Math.min(window.scrollX + r0.left - 280, window.innerWidth - 360)) + 'px';
+      setTimeout(() => document.addEventListener('click', outsideAlert), 0); return;
+    }
+    box.innerHTML = `<button class="al-x" onclick="closeAlert()" title="Zamknij">✕</button><div class="al-pop-h al-${a.level}-t">${a.title}</div>
+      <div class="al-pop-g">${d.name}</div>
+      ${a.who ? `<div class="al-pop-w">${a.who==='K' ? '🧑‍💼 Decyzja: <b>Kuba</b>' : '🛠 Zajmuje się: <b>Anastasiia</b>'}</div>` : ''}
+      <div class="al-pop-t">${a.text}</div>
+      <div class="al-pop-b">
+        ${a.who==='A' ? `<button class="al-yes" onclick="decideAlert('${id}', 'done')">✓ Zrobione</button>` :
+        `<button class="al-yes" onclick="decideAlert('${id}', 'yes')">✓ Zatwierdzam</button>
+        <button class="al-no" onclick="decideAlert('${id}', 'no')">✕ Nie</button>`}
+      </div>
+      <div class="al-pop-other"><button onclick="document.getElementById('alOther').style.display='block';this.style.display='none'">💬 Rozwiązane inaczej…</button>
+        <div id="alOther" style="display:none"><textarea id="alOtherTxt" placeholder="Jak? np. ustaliliśmy telefonicznie, że…"></textarea>
+        <button class="al-other-save" onclick="decideAlert('${id}', 'other')">Zapisz</button></div></div>
+      <div class="al-pop-move">${a.who==='K' ? `<button onclick="reassignAlert('${id}','A')">↪ Przekaż do Anastasii</button>` : `<button onclick="reassignAlert('${id}','K')">↪ Przekaż do Kuby</button>`}</div>
+      <div class="al-pop-note">Decyzja trafi do notatek tej grupy i na maila.</div>`;
+    document.body.appendChild(box);
+    const r = btn.getBoundingClientRect();
+    box.style.top = (window.scrollY + r.bottom + 8) + 'px';
+    box.style.left = Math.max(12, Math.min(window.scrollX + r.left - 280, window.innerWidth - 360)) + 'px';
+    setTimeout(() => document.addEventListener('click', outsideAlert), 0);
+  }
+  function outsideAlert(e) { const p = document.getElementById('alPop'); if (p && !p.contains(e.target)) closeAlert(); }
+  function closeAlert() { const p = document.getElementById('alPop'); if (p) p.remove(); document.removeEventListener('click', outsideAlert); }
+  async function decideAlert(id, kind) {
+    if (!myNick) { closeAlert(); initNickModal(); return; }
+    const { d, a } = ALERTS[id];
+    const note = kind === 'other' ? (document.getElementById('alOtherTxt')?.value || '').trim() : '';
+    const head = { yes: '✅ Zatwierdzam propozycję: ', no: '❌ Nie zgadzam się z propozycją: ', done: '✅ Zrobione: ', other: '💬 Rozwiązane inaczej: ' }[kind];
+    const txt = head + a.title + ' — ' + (kind === 'other' ? (note || 'bez opisu') : a.text);
+    const key = d.id.replace(/\W/g,'_');
+    const dk = d.id + '_' + a.r;
+    try {
+      await fetch(`${FB_URL}/comments/${key}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nick: myNick, emoji: myEmoji, text: txt, ts: Date.now(), adsetName: d.name }) });
+      const rec = { s: kind, note, nick: myNick, ts: Date.now() };
+      await fetch(`${FB_URL}/comments/_decided/${dk}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) });
+      DECIDED[dk] = rec;
+      sendEmailNotification(d.name, txt, myNick, myEmoji);
+      const p = document.getElementById('alPop');
+      if (p) p.querySelector('.al-pop-b').innerHTML = `<div class="al-done">${DEC_TXT[kind]} – dziękuję</div>`;
+      setTimeout(() => { closeAlert(); renderTable(allData); buildColTags(); }, 1200);
+    } catch(e) { alert('Nie udało się zapisać decyzji'); }
+  }
+  // Wysyła maila o NOWYM alercie (czerwony/pomarańczowy) – tylko raz; kto pierwszy otworzy dashboard, ten „wyzwala” wysyłkę.
+  async function notifyNewAlerts() {
+    let sent = {}; try { sent = (await (await fetch(`${FB_URL}/comments/_notified.json`)).json()) || {}; } catch(e) { return; }
+    for (const d of (allData || [])) {
+      const a = getAlert(d);
+      if (!['red','orange'].includes(a.level) || !a.r) continue;
+      const k = d.id + '_' + a.r;
+      if (sent[k] && Date.now() - sent[k] < 14 * 864e5) continue;
+      const to = a.who === 'K' ? 'Kuba + Anastasiia' : 'Anastasiia';
+      const txt = `⚠️ WYMAGA UWAGI (${a.who === 'K' ? 'decyzja: Kuba' : 'zajmuje się: Anastasiia'})\n\n`
+        + `Problem: ${a.title}\n`
+        + `Grupa reklam: ${d.name}\n`
+        + `Kampania: ${d.campaign?.name || '—'}\n\n`
+        + `Co zrobić: ${a.text}\n\n`
+        + `Decyzję można zaznaczyć w dashboardzie (kolumna „Co zrobić?”): Zatwierdzam / Nie / Rozwiązane inaczej.`;
+      try {
+        await fetch(`${FB_URL}/comments/_notified/${k}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Date.now()) });
+        sendEmailNotification(d.name, txt, 'Dashboard', '⚠️', a.who === 'K' ? 'both' : 'anastasiia');
+      } catch(e) {}
+    }
+  }
+  async function reopenAlert(id) {
+    const { d, a } = ALERTS[id]; const dk = d.id + '_' + a.r;
+    try { await fetch(`${FB_URL}/comments/_decided/${dk}.json`, { method: 'DELETE' }); } catch(e) {}
+    delete DECIDED[dk]; closeAlert(); renderTable(allData); buildColTags();
+  }
+  async function reassignAlert(id, who) {
+    if (!myNick) { closeAlert(); initNickModal(); return; }
+    const { d, a } = ALERTS[id];
+    const key = d.id + '_' + a.r;
+    try {
+      await fetch(`${FB_URL}/comments/_assign/${key}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(who) });
+      ASSIGN[key] = who;
+      const txt = `↪ Przekazano do: ${WHO[who].name} — ${a.title}. ${a.text}`;
+      await fetch(`${FB_URL}/comments/${d.id.replace(/\W/g,'_')}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nick: myNick, emoji: myEmoji, text: txt, ts: Date.now(), adsetName: d.name }) });
+      sendEmailNotification(d.name, txt, myNick, myEmoji);
+      closeAlert(); renderTable(allData);
+    } catch(e) { alert('Nie udało się przekazać'); }
+  }
+  function appsCell(leads, calls, bold) {
+    const w = bold ? 'font-weight:700' : '';
+    return `<span class="apps"><span title="Aplikacje (formularze)" style="${w};color:${leads?'#1d4ed8':'#b0b7c0'}">📋 ${leads||0}</span><span title="Telefony z reklamy" style="${w};color:${calls?'#15803d':'#b0b7c0'}">📞 ${calls||0}</span></span>`;
+  }
+
 
   // ─── RENDER CARDS ───
   function renderCards(data) {
@@ -1243,6 +1799,7 @@
       if (q && !name.includes(q) && !camp.includes(q)) return false;
       if (statusF && d.status !== statusF) return false;
       if (campF && d.campaign?.name !== campF) return false;
+      if (onlyProblems && !['red','orange'].includes(getAlert(d).level)) return false;
       return true;
     });
 
@@ -1293,28 +1850,30 @@
 
       // Campaign row
       const campTr = document.createElement('tr');
-      campTr.className = 'camp-header-row';
+      campTr.className = 'camp-header-row' + (anyActive ? '' : ' row-off');
       campTr.style.cursor = 'pointer';
       campTr.innerHTML = `
         <td style="width:30px;padding:0 8px" onclick="event.stopPropagation()">
           <input type="checkbox" class="row-cb camp-cb" data-cid="${cid}" data-key="${key}" onclick="event.stopPropagation();toggleCampSel(this,'${cid}','${key}')" />
         </td>
-        <td colspan="2" class="wrap">
+        <td class="wrap">
+          <div class="lvl-label">Kampania</div>
           <span class="camp-arrow" id="arr-${key}">▶</span>
-          ${campBadge} <strong>${camp.name}</strong>
-          <span class="${anyActive?'badge badge-active':'badge badge-paused'}" style="margin-left:6px">${anyActive?'AKTYWNA':'WSTRZYM.'}</span>
-          <span style="margin-left:8px;color:#999;font-size:11px">${camp.items.length} zestawów</span>
+          ${campBadge} <strong>${camp.name}</strong>${anyActive ? '' : ' <span class="off-pill">wyłączona</span>'}
+          <div style="color:#999;font-size:11px;margin-top:2px">${camp.items.length} ${camp.items.length===1?'grupa reklam':'grupy reklam'} · kliknij, żeby rozwinąć</div>
         </td>
-        <td></td>
         <td></td>
         <td class="num">${tBudget>0?(tBudget/100).toFixed(0)+' zł':'—'}</td>
         <td class="num-orange">${tSpend>0?tSpend.toFixed(2)+' zł':'—'}</td>
         <td class="num">${tImpr>0?tImpr.toLocaleString('pl'):'—'}</td>
         <td class="num">${tClicks>0?tClicks.toLocaleString('pl'):'—'}</td>
         <td class="num">${tCPC}</td>
-        <td style="text-align:center">${tLeads>0?`<span class="num" style="color:#1976D2;font-weight:700">${tLeads}</span>`:'<span class="muted">—</span>'}</td>
-        <td style="text-align:center">${tCalls>0?`<span class="num" style="color:#2E7D32;font-weight:700">${tCalls}</span>`:'<span class="muted">—</span>'}</td>
-        <td style="text-align:center"><button class="btn-comment" id="cbtn-${cid}" onclick="event.stopPropagation();openComments('${cid}','${camp.name.replace(/'/g,"\\'")}')">💬</button></td>`;
+        <td>${appsCell(tLeads, tCalls, true)}</td>
+        <td></td>
+        <td style="text-align:center">${campGaOpen(camp.items)}</td>
+        <td></td>
+        <td style="text-align:center"><button class="btn-comment" id="cbtn-${cid}" onclick="event.stopPropagation();openComments('${cid}','${camp.name.replace(/'/g,"\\'")}')">💬 Zgłoś</button></td>
+        <td>${campAlertCell(camp.items)}</td>`;
       campTr.onclick = () => {
         const rows = tbody.querySelectorAll('.adset-row-'+key);
         const arr = document.getElementById('arr-'+key);
@@ -1339,27 +1898,30 @@
         const calls = getAction(ins, ['click_to_call_native_call_placed']);
 
         const tr = document.createElement('tr');
-        tr.className = 'adset-row-'+key;
+        tr.className = 'adset-row-'+key + (d.status==='ACTIVE' ? '' : ' row-off');
         tr.style.display = 'none';
         tr.style.background = '#fafaf8';
         tr.innerHTML = `
           <td style="width:30px;padding:0 8px">
             <input type="checkbox" class="row-cb adset-cb" data-id="${d.id}" data-cid="${cid}" data-key="${key}" onchange="toggleAdsetSel(this)" />
           </td>
-          <td colspan="2" class="wrap" style="padding-left:32px;border-left:3px solid #f0c060">
-            <div style="font-size:12px;color:#444">${d.name}</div>
-            <div class="date-cell">${fmtDate(d.start_time || d.created_time)}</div>
+          <td class="wrap" style="padding-left:32px;border-left:3px solid #f0c060">
+            <div class="lvl-label">Grupa reklam</div>
+            <div style="font-size:12px;color:#444">${d.name}${d.status==='ACTIVE' ? '' : ' <span class="off-pill">wyłączona</span>'}</div>
+            <div class="date-cell">od ${fmtDate(d.start_time || d.created_time)}</div>
           </td>
-          <td style="text-align:center"><button class="btn-preview" onclick="event.stopPropagation();openModal('${d.id}','${d.name.replace(/'/g,"\\'")}')">🔍</button></td>
-          <td>${badge}</td>
+          <td style="text-align:center"><button class="btn-preview" title="Zobacz reklamy w tej grupie" onclick="event.stopPropagation();openModal('${d.id}','${d.name.replace(/'/g,"\\'")}')">🔍</button></td>
           <td class="num">${budget}</td>
           <td class="num-orange">${spend>0?spend.toFixed(2)+' zł':'—'}</td>
           <td class="num">${impr>0?impr.toLocaleString('pl'):'—'}</td>
           <td class="num">${clicks>0?clicks.toLocaleString('pl'):'—'}</td>
           <td class="num">${cpc}</td>
-          <td style="text-align:center">${leads>0?`<span class="num" style="color:#1976D2">${leads}</span>`:'<span class="muted">—</span>'}</td>
-          <td style="text-align:center">${calls>0?`<span class="num" style="color:#2E7D32">${calls}</span>`:'<span class="muted">—</span>'}</td>
-          <td style="text-align:center"><button class="btn-comment" id="cbtn-${d.id}" onclick="event.stopPropagation();openComments('${d.id}','${d.name.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">💬</button></td>`;
+          <td>${appsCell(leads, calls)}</td>
+          <td class="num">${leads>0?(spend/leads).toFixed(2)+' zł'+trendCell(d.id, spend/leads):'—'}</td>
+          <td style="text-align:center">${gaOpenCell(d)}</td>
+          <td class="wrap" style="font-size:11px;color:#555;min-width:120px">${gaCountries(d)}</td>
+          <td style="text-align:center"><button class="btn-comment" id="cbtn-${d.id}" onclick="event.stopPropagation();openComments('${d.id}','${d.name.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">💬 Zgłoś</button></td>
+          <td>${alertCell(d)}</td>`;
         tbody.appendChild(tr);
       });
     });
@@ -1407,6 +1969,9 @@
     if (key === 'daily_budget') return d.daily_budget ? parseInt(d.daily_budget) : 0;
     if (key === 'leads') return getLeads(d.insights?.data?.[0]);
     if (key === 'calls') return getAction(d.insights?.data?.[0], ['click_to_call_native_call_placed']);
+    if (key === 'cpa') { const l = getLeads(ins); return l>0 ? parseFloat(ins.spend||0)/l : 99999; }
+    if (key === 'ga_open') { const g = gaFor(d); return g ? g.opened : 0; }
+    if (key === 'alert') return ({red:0, orange:1, green:2, none:3})[getAlert(d).level];
     if (key === 'created_time') return new Date(d.start_time || d.created_time || 0).getTime();
     if (key === 'name') return d.name || '';
     if (key === 'campaign_name') return d.campaign?.name || '';
@@ -1614,6 +2179,8 @@
     document.getElementById('repTo').value = until;
     document.getElementById('repTitle').value = formatMonthTitle(since, until);
     buildRepCampList();
+    repSelectSpent();
+    ['repFrom','repTo'].forEach(i => document.getElementById(i).onchange = repSelectSpent);
     const savedPat = localStorage.getItem('gh_pat') || '';
     if (savedPat) document.getElementById('ghPatInput').value = savedPat;
     document.getElementById('generateModal').classList.add('visible');
@@ -1641,19 +2208,19 @@
         const isActive = d.status === 'ACTIVE';
         const ins = d.insights?.data?.[0];
         const spend = ins ? parseFloat(ins.spend||0).toFixed(2) : '0.00';
-        return `<label style="display:flex;align-items:center;gap:8px;padding:6px 12px 6px 32px;border-top:1px solid #f0f0f0;cursor:pointer;font-size:12px;color:#444;background:#fff">
+        return `<label class="rep-row">
           <input type="checkbox" class="rep-adset-cb" data-cid="${cid}" data-id="${d.id}" ${isActive?'checked':''} style="accent-color:#F5A000;flex-shrink:0" onchange="syncCampCheck('${ck}')"/>
           <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.name}</span>
-          <span class="${isActive?'badge badge-active':'badge badge-paused'}" style="flex-shrink:0;font-size:9px">${isActive?'AKTYWNY':'WSTRZYM.'}</span>
-          <span style="color:#bbb;font-size:11px;flex-shrink:0">${spend} zł</span>
+          ${isActive ? '' : '<span class="off-pill">wyłączona</span>'}
+          <span class="rep-spend" data-id="${d.id}" style="color:#bbb;font-size:11px;flex-shrink:0">${spend} zł</span>
         </label>`;
       }).join('');
 
       return `<div style="border-bottom:1px solid #eee">
-        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;background:#f5f3ee;font-size:12px;font-weight:700;color:#222">
+        <label class="rep-camp">
           <input type="checkbox" class="rep-camp-cb" id="rcb-${ck}" ${hasActive?'checked':''} style="accent-color:#F5A000" onchange="toggleCampAdsets('${ck}','${cid}',this.checked)"/>
           <span style="flex:1">${camp.name}</span>
-          <span style="color:#999;font-weight:400;font-size:11px">${camp.items.length} zestawów</span>
+          <span class="rep-cnt">${camp.items.length}</span>
         </label>
         <div id="rcamp-${ck}">${adsets}</div>
       </div>`;
@@ -1673,6 +2240,24 @@
     campCb.indeterminate = anyChecked && ![...adsetCbs].every(cb => cb.checked);
   }
 
+  // Zaznacza grupy z wydatkami w okresie raportu (także wyłączone) i pokazuje ich wydatki za ten okres
+  async function repSelectSpent() {
+    const since = document.getElementById('repFrom').value, until = document.getElementById('repTo').value;
+    const token = getToken(); if (!token || !since || !until) return;
+    const info = document.getElementById('repSpentInfo');
+    if (info) info.textContent = 'Sprawdzam wydatki w okresie…';
+    try {
+      const tr = encodeURIComponent(`{"since":"${since}","until":"${until}"}`);
+      const j = await (await fetch(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets?fields=insights.time_range(${tr}){spend}&limit=200&access_token=${token}`)).json();
+      const sp = {}; (j.data || []).forEach(d => { const v = parseFloat(d.insights?.data?.[0]?.spend || 0); if (v > 0) sp[d.id] = v; });
+      let n = 0, tot = 0;
+      document.querySelectorAll('.rep-adset-cb').forEach(cb => { const v = sp[cb.dataset.id] || 0; cb.checked = v > 0; if (v > 0) { n++; tot += v; } });
+      document.querySelectorAll('.rep-spend').forEach(el => { el.textContent = (sp[el.dataset.id] || 0).toFixed(2) + ' zł'; });
+      document.querySelectorAll('.rep-camp-cb').forEach(cb => { const a = cb.closest('div').querySelectorAll('.rep-adset-cb'); cb.checked = [...a].some(x => x.checked); });
+      if (info) info.innerHTML = `<b>${n} grup z wydatkami</b> · razem ${tot.toFixed(2)} zł`;
+    } catch(e) { if (info) info.textContent = 'Nie udało się sprawdzić wydatków'; }
+  }
+  function repSeg(b) { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }
   function repSelectAll(mode) {
     document.querySelectorAll('.rep-adset-cb').forEach(cb => {
       if (mode === 'active') cb.checked = cb.closest('label').querySelector('.badge-active') !== null;
@@ -2708,27 +3293,57 @@ function switchTab(name,btn){
 
   // ─── COLUMN VISIBILITY ───
   const COL_DEFS = [
-    { idx: 2,  label: 'Kampania',      default: true,  locked: true },
-    { idx: 3,  label: 'Zestaw reklam', default: true,  locked: true },
-    { idx: 4,  label: 'Reklama',       default: false },
-    { idx: 5,  label: 'Status',        default: true },
-    { idx: 6,  label: 'Budżet/dzień',  default: true },
-    { idx: 7,  label: 'Wydane',        default: true },
-    { idx: 8,  label: 'Wyświetlenia',  default: true },
-    { idx: 9,  label: 'Kliknięcia',    default: true },
-    { idx: 10, label: 'CPC',           default: true },
-    { idx: 11, label: '📋 Aplikacje',   default: true },
-    { idx: 12, label: '📞 Telefony',    default: true },
-    { idx: 13, label: '💬 Czat',        default: true },
+    { idx: 2,  label: 'Kampania → grupa', default: true,  locked: true },
+    { idx: 3,  label: 'Podgląd reklam',   default: false, tip: 'Ikona lupy – podgląd grafik i tekstów reklam w grupie.' },
+    { idx: 4,  label: 'Budżet dzienny',   default: false, tip: 'Ile maksymalnie Meta może wydać dziennie na grupę.' },
+    { idx: 5,  label: 'Wydano',           default: true,  locked: true },
+    { idx: 6,  label: 'Wyświetlenia',     default: false, tip: 'Ile razy reklama pokazała się ludziom.' },
+    { idx: 7,  label: 'Kliknięcia',       default: true,  locked: true },
+    { idx: 8,  label: 'Koszt kliknięcia', default: false, tip: 'Ile średnio płacimy za jedno kliknięcie w reklamę.' },
+    { idx: 9,  label: 'Aplikacje',        default: true,  locked: true },
+    { idx: 10, label: 'Koszt kandydata',  default: true,  locked: true },
+    { idx: 11, label: 'Otworzyli formularz', default: false, tip: 'Google Analytics: ile osób otworzyło formularz (wszystkie źródła, nie tylko reklama). Dane przybliżone – GA nie widzi osób bez zgody na cookies.' },
+    { idx: 12, label: 'Kraje',            default: false, tip: 'Google Analytics: z jakich krajów są osoby, które otworzyły formularz (przybliżone).' },
+    { idx: 13, label: 'Notatki',          default: true,  locked: true },
+    { idx: 14, label: 'Co zrobić?',       default: true,  locked: true },
   ];
 
-  let colVisible = JSON.parse(localStorage.getItem('colVisible') || 'null');
+  // ─── ZMIANA SZEROKOŚCI KOLUMN ───
+  function initColResize() {
+    const ths = document.querySelectorAll('#adsTable thead th');
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem('colWidths') || '{}'); } catch(e) {}
+    ths.forEach((th, i) => {
+      if (saved[i]) { th.style.width = saved[i] + 'px'; th.style.minWidth = saved[i] + 'px'; th.style.maxWidth = saved[i] + 'px'; }
+      if (th.querySelector('.col-rs')) return;
+      const h = document.createElement('span'); h.className = 'col-rs'; h.title = 'Przeciągnij, żeby zmienić szerokość';
+      h.onclick = e => e.stopPropagation();
+      h.onmousedown = e => {
+        e.preventDefault(); e.stopPropagation();
+        const x0 = e.pageX, w0 = th.offsetWidth;
+        const mv = ev => { const w = Math.max(50, w0 + ev.pageX - x0); th.style.width = th.style.minWidth = th.style.maxWidth = w + 'px'; };
+        const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up);
+          try { const all = JSON.parse(localStorage.getItem('colWidths') || '{}'); all[i] = th.offsetWidth; localStorage.setItem('colWidths', JSON.stringify(all)); } catch(e) {} };
+        document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+      };
+      th.appendChild(h);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', () => setTimeout(initColResize, 300));
+  function buildColTags() {
+    const box = document.getElementById('colTags'); if (!box) return;
+    initColResize();
+    const nProb = (allData||[]).filter(d => ['red','orange'].includes(getAlert(d).level)).length;
+    box.innerHTML = `<button class="col-tag prob ${onlyProblems?'on':''}" title="Pokaż tylko grupy, przy których jest coś do zrobienia" onclick="onlyProblems=!onlyProblems;renderTable(allData);buildColTags()">⚠ Tylko do poprawy (${nProb})</button><span class="tags-sep"></span>` + '<span class="tags-lbl">Pokaż też:</span>' + COL_DEFS.filter(c => !c.locked).map(c =>
+      `<button class="col-tag ${colVisible[c.idx] ? 'on' : ''}" title="${c.tip||''}" onclick="colVisible[${c.idx}]=!colVisible[${c.idx}];applyColVisibility();buildColTags()">${colVisible[c.idx] ? '✓ ' : '+ '}${c.label}</button>`).join('');
+  }
+
+  let colVisible = JSON.parse(localStorage.getItem('colVisible_v5') || 'null');
   if (!colVisible) resetColVisibility(true);
 
   function resetColVisibility(silent) {
     colVisible = {};
     COL_DEFS.forEach(c => colVisible[c.idx] = c.default);
-    if (!silent) { localStorage.setItem('colVisible', JSON.stringify(colVisible)); applyColVisibility(); buildColPanel(); }
+    if (!silent) { localStorage.setItem('colVisible_v5', JSON.stringify(colVisible)); applyColVisibility(); buildColPanel(); }
   }
 
   function applyColVisibility() {
@@ -2736,7 +3351,8 @@ function switchTab(name,btn){
       `#adsTable th:nth-child(${c.idx}),#adsTable td:nth-child(${c.idx}){display:none}`
     ).join('\n');
     document.getElementById('colHideStyle').textContent = hidden;
-    localStorage.setItem('colVisible', JSON.stringify(colVisible));
+    if (typeof buildColTags === 'function') setTimeout(buildColTags, 0);
+    localStorage.setItem('colVisible_v5', JSON.stringify(colVisible));
   }
 
   function buildColPanel() {
@@ -2852,7 +3468,7 @@ function switchTab(name,btn){
   const EJS_TEMPLATE = 'template_fwfyt3l';
   const EJS_KEY      = 'I91XmKwAryIcKy--B';
 
-  async function sendEmailNotification(campaignName, commentText, authorNick, authorEmoji) {
+  async function sendEmailNotification(campaignName, commentText, authorNick, authorEmoji, recipients) {
     if (!EJS_KEY || EJS_KEY.startsWith('ЗАМІНИТИ')) return;
     try {
       await fetch(`https://api.emailjs.com/api/v1.0/email/send`, {
@@ -2867,6 +3483,7 @@ function switchTab(name,btn){
             comment_text: commentText,
             author_name: authorNick,
             author_emoji: authorEmoji,
+            recipients: recipients || 'all',
             dashboard_url: window.location.href,
             sent_at: new Date().toLocaleString('pl-PL')
           }
@@ -3174,7 +3791,7 @@ function switchTab(name,btn){
       document.querySelectorAll('tr.has-comments').forEach(r => r.classList.remove('has-comments'));
       if (commentsRaw) {
         Object.entries(commentsRaw).forEach(([adsetKey, comments]) => {
-          if (!comments || adsetKey === '_status') return;
+          if (!comments || adsetKey.startsWith('_')) return;
           Object.values(comments).forEach(c => {
             msgs.push({ ...c, type: 'comment', adsetKey });
           });
@@ -3282,8 +3899,8 @@ function switchTab(name,btn){
       btn.textContent = '🔕';
       btn.style.display = '';
     } else {
-      btn.title = 'Kliknij, aby włączyć powiadomienia push';
-      btn.textContent = '🔔❓';
+      btn.title = 'Powiadomienia w przeglądarce o nowych wiadomościach';
+      btn.innerHTML = '<span class="push-pill">Włącz powiadomienia</span>';
       btn.style.display = '';
     }
   }
@@ -3335,7 +3952,7 @@ function switchTab(name,btn){
       const msgs = [];
       if (chatRaw) Object.values(chatRaw).forEach(m => msgs.push({ ...m, type: 'chat' }));
       if (commentsRaw) Object.entries(commentsRaw).forEach(([k, cs]) => {
-        if (cs && k !== '_status') Object.values(cs).forEach(c => msgs.push({ ...c, type: 'comment', adsetKey: k }));
+        if (cs && !k.startsWith('_')) Object.values(cs).forEach(c => msgs.push({ ...c, type: 'comment', adsetKey: k }));
       });
 
       // find truly new messages (newer than lastReadTs, not mine)
@@ -3375,6 +3992,50 @@ function switchTab(name,btn){
   setTimeout(initNickModal, 800);
   setTimeout(() => { requestPushPermission(); updatePushBtn(); }, 1000);
   setTimeout(() => { const pb = document.getElementById('profileBtn'); if (pb && myEmoji) pb.textContent = myEmoji; }, 900);
+</script>
+<script>
+  // ─── ONBOARDING (przewodnik) – startuje sam przy pierwszej wizycie, potem z przycisku "Jak to działa?" ───
+  const TOUR = [
+    { sel: '.date-row', t: 'Okres', x: 'Wybierz, za jaki czas chcesz widzieć dane: dziś, 7 dni, 30 dni, ten miesiąc albo własne daty.' },
+    { sel: '#colTags', t: 'Filtry i dodatkowe kolumny', x: '„Tylko do poprawy” pokazuje wyłącznie grupy, przy których coś trzeba zrobić. „Pokaż też” dodaje kolumny, np. budżet dzienny albo kraje kandydatów – kliknij jeszcze raz, żeby schować.' },
+    { sel: '#adsTable thead', t: 'Tabela', x: 'Kampania ma pod sobą grupy reklam (zwykle jedna grupa = jedna oferta). Kliknij wiersz kampanii, żeby rozwinąć. Najważniejsze: Wydano, Aplikacje i Koszt kandydata. Najedź na „?” przy nazwie kolumny, żeby zobaczyć wyjaśnienie.' },
+    { sel: '#adsTable thead th:last-child', t: 'Co zrobić?', x: 'Codziennie o 9:00 przeglądam kampanie i oceniam każdą grupę na podstawie ostatnich 30 dni (z jednego dnia liczby są zbyt przypadkowe). Kliknij czerwone lub pomarańczowe kółko – zobaczysz, co jest nie tak, kto decyduje (Kuba / Anastasiia) i przyciski: Zatwierdzam, Nie, Rozwiązane inaczej albo Przekaż.' },
+    { sel: '#adsTable thead th:nth-last-child(2)', t: 'Uwagi do grupy', x: '„Zgłoś” otwiera rozmowę o konkretnej grupie reklam (np. zmiana stawki, wyłączenie). Wiadomość trafia też do wspólnego czatu i na maila.' },
+    { sel: '.chat-fab', t: 'Czat', x: 'Wspólny czat Kuby i Anastasii. Zielona liczba = nowe wiadomości.' },
+    { sel: '.btn-generate', t: 'Raport', x: 'Raport za wybrany okres – domyślnie wszystkie grupy, które wydały pieniądze (także już wyłączone). Dostaniesz link albo PDF.' },
+  ];
+  let tourI = 0;
+  function startTour(force) {
+    try { if (!force && localStorage.getItem('tourDone_v1')) return; } catch(e) {}
+    tourI = 0; showTour();
+  }
+  function endTour() {
+    document.getElementById('tourDim')?.remove(); document.getElementById('tourCard')?.remove();
+    try { localStorage.setItem('tourDone_v1', '1'); } catch(e) {}
+  }
+  function showTour() {
+    endTourUi();
+    const st = TOUR[tourI]; const el = document.querySelector(st.sel);
+    const dim = document.createElement('div'); dim.className = 'tour-dim'; dim.id = 'tourDim';
+    const hole = document.createElement('div'); hole.className = 'tour-hole'; dim.appendChild(hole);
+    document.body.appendChild(dim);
+    const card = document.createElement('div'); card.className = 'tour-card'; card.id = 'tourCard';
+    card.innerHTML = `<div class="tour-step">Krok ${tourI+1} z ${TOUR.length}</div><h4>${st.t}</h4><div>${st.x}</div>
+      <div class="tour-btns"><button class="t-skip" onclick="endTour()">Pomiń</button>${tourI ? '<button class="t-prev" onclick="tourI--;showTour()">Wstecz</button>' : ''}
+      <button class="t-next" onclick="${tourI === TOUR.length-1 ? 'endTour()' : 'tourI++;showTour()'}">${tourI === TOUR.length-1 ? 'Gotowe' : 'Dalej'}</button></div>`;
+    document.body.appendChild(card);
+    if (el) {
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      setTimeout(() => {
+        const r = el.getBoundingClientRect(), pad = 6;
+        Object.assign(hole.style, { left: (r.left-pad)+'px', top: (r.top-pad)+'px', width: (r.width+pad*2)+'px', height: (r.height+pad*2)+'px' });
+        let top = r.bottom + 14; if (top + 200 > window.innerHeight) top = Math.max(14, r.top - 220);
+        card.style.top = top + 'px'; card.style.left = Math.max(14, Math.min(r.left, window.innerWidth - 360)) + 'px';
+      }, 350);
+    } else { hole.style.display = 'none'; card.style.top = '30%'; card.style.left = 'calc(50% - 170px)'; }
+  }
+  function endTourUi() { document.getElementById('tourDim')?.remove(); document.getElementById('tourCard')?.remove(); }
+  window.addEventListener('load', () => setTimeout(() => { if (document.getElementById('adsTable')?.style.display !== 'none') startTour(false); }, 2500));
 </script>
 </body>
 </html>

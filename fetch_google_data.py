@@ -144,6 +144,62 @@ def fetch_daily(creds, start_date, end_date):
         })
     return rows
 
+def fetch_offers(creds, start_date, end_date):
+    """Formularz aplikacji per oferta (ofids=KOD): ile osób otworzyło (step=1), ile wysłało (step=3) i z jakich krajów.
+    Wszystkie źródła ruchu; dane przybliżone (GA nie widzi osób bez zgody na cookies)."""
+    import re
+    client = BetaAnalyticsDataClient(credentials=creds)
+    def run(step):
+        req = RunReportRequest(
+            property=f"properties/{PROPERTY_ID}",
+            date_ranges=[DateRange(start_date=start_date, end_date=end_date)],
+            dimensions=[Dimension(name="pagePathPlusQueryString"), Dimension(name="country")],
+            metrics=[Metric(name="activeUsers")],
+            dimension_filter=FilterExpression(filter=Filter(
+                field_name="pagePathPlusQueryString",
+                string_filter=Filter.StringFilter(match_type=Filter.StringFilter.MatchType.CONTAINS, value=f"step={step}"))),
+            limit=100000)
+        return client.run_report(req).rows
+    offers = {}
+    for step, key in ((1, "opened"), (3, "sent")):
+        for row in run(step):
+            path, country = row.dimension_values[0].value, row.dimension_values[1].value
+            n = int(row.metric_values[0].value or 0)
+            for code in set(re.findall(r"ofids=(\d{3,4})", path)):
+                o = offers.setdefault(code, {"opened": 0, "sent": 0, "_c": {}})
+                o[key] += n
+                if key == "opened" and country and country != "(not set)":
+                    o["_c"][country] = o["_c"].get(country, 0) + n
+    for o in offers.values():
+        o["countries"] = sorted(o.pop("_c").items(), key=lambda x: -x[1])[:5]
+    return offers
+
+def fetch_offers_daily(creds, start_date, end_date):
+    """Jak fetch_offers, ale per dzień i z kodem kraju (ISO) — dashboard sumuje to pod wybrany zakres dat."""
+    import re
+    client = BetaAnalyticsDataClient(credentials=creds)
+    out = {}
+    for step, key in ((1, "o"), (3, "s")):
+        req = RunReportRequest(
+            property=f"properties/{PROPERTY_ID}",
+            date_ranges=[DateRange(start_date=start_date, end_date=end_date)],
+            dimensions=[Dimension(name="date"), Dimension(name="pagePathPlusQueryString"), Dimension(name="countryId")],
+            metrics=[Metric(name="activeUsers")],
+            dimension_filter=FilterExpression(filter=Filter(
+                field_name="pagePathPlusQueryString",
+                string_filter=Filter.StringFilter(match_type=Filter.StringFilter.MatchType.CONTAINS, value=f"step={step}"))),
+            limit=250000)
+        for row in client.run_report(req).rows:
+            d, path, iso = (v.value for v in row.dimension_values)
+            date = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+            n = int(row.metric_values[0].value or 0)
+            for code in set(re.findall(r"ofids=(\d{3,4})", path)):
+                day = out.setdefault(code, {}).setdefault(date, {"o": 0, "s": 0, "c": {}})
+                day[key] += n
+                if key == "o" and iso and iso not in ("(not set)", "ZZ"):
+                    day["c"][iso] = day["c"].get(iso, 0) + n
+    return out
+
 def main():
     print("🔄 Pobieranie danych z GA4...")
     creds = get_credentials()
@@ -162,6 +218,14 @@ def main():
     rows_30d   = fetch_data(creds, (today - timedelta(days=30)).strftime("%Y-%m-%d"), yesterday)
     rows_7d    = fetch_data(creds, (today - timedelta(days=7)).strftime("%Y-%m-%d"), yesterday)
     rows_daily = fetch_daily(creds, (today - timedelta(days=180)).strftime("%Y-%m-%d"), yesterday)
+    try:
+        ga_offers = fetch_offers(creds, (today - timedelta(days=30)).strftime("%Y-%m-%d"), yesterday)
+    except Exception as e:
+        print("⚠️ ga_offers:", e); ga_offers = {}
+    try:
+        ga_daily = fetch_offers_daily(creds, (today - timedelta(days=95)).strftime("%Y-%m-%d"), today.strftime("%Y-%m-%d"))
+    except Exception as e:
+        print("⚠️ ga_offers_daily:", e); ga_daily = {}
 
     output = {
         "updated": datetime.utcnow().isoformat() + "Z",
@@ -169,7 +233,9 @@ def main():
         "last_month": rows_last_month,
         "last_30d":   rows_30d,
         "last_7d":    rows_7d,
-        "daily":      rows_daily
+        "daily":      rows_daily,
+        "ga_offers":  {"range": "last_30d", "offers": ga_offers},
+        "ga_offers_daily": ga_daily
     }
 
     with open("google_data.json", "w", encoding="utf-8") as f:
