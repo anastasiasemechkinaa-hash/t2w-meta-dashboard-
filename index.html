@@ -1461,7 +1461,7 @@
   function getDateRange(range) {
     if (typeof range === 'object') return range;
     const today = new Date();
-    const fmt = d => d.toISOString().split('T')[0];
+    const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     if (range === 'today') return { since: fmt(today), until: fmt(today) };
     if (range === 'yesterday') {
       const y = new Date(today); y.setDate(y.getDate()-1);
@@ -1500,13 +1500,11 @@
         + `&limit=200`
         + `&access_token=${token}`;
 
-      const res = await fetch(url);
-      const json = await res.json();
+      const [json] = await Promise.all([fetch(url).then(r => r.json()), loadAlertData(token)]);
 
       if (json.error) throw new Error(json.error.message);
 
       allData = json.data || [];
-      await loadAlertData(token);
       if (!document.getElementById('filterStatus').value) {
         document.getElementById('filterStatus').value = 'ACTIVE';
       }
@@ -1534,23 +1532,32 @@
   const flag = iso => iso && iso.length===2 ? String.fromCodePoint(...[...iso.toUpperCase()].map(ch => 127397 + ch.charCodeAt(0))) : '🏳️';
   const CNAME = {PL:'Polska',IN:'Indie',UA:'Ukraina',KE:'Kenia',PH:'Filipiny',SA:'Arabia Saud.',BD:'Bangladesz',PK:'Pakistan',NP:'Nepal',AE:'ZEA',QA:'Katar',CN:'Chiny',NG:'Nigeria',ET:'Etiopia',AL:'Albania',EG:'Egipt',MA:'Maroko',DE:'Niemcy',GB:'W. Brytania',US:'USA',ZA:'RPA',BY:'Białoruś',GE:'Gruzja',UZ:'Uzbekistan',VN:'Wietnam',ID:'Indonezja',LK:'Sri Lanka',TN:'Tunezja',HK:'Hongkong'};
 
+  let alertStaticTs = 0;
   async function loadAlertData(token) {
-    try {
-      const url = `https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets`
-        + `?fields=insights.date_preset(last_30d){spend,impressions,clicks,actions}&limit=200&access_token=${token}`;
-      const j = await (await fetch(url)).json();
-      alert30 = {};
+    // 30 dni / Firebase / GA nie zależą od wybranych dat – pobieramy raz na 10 min, przy zmianie dat tylko poprzedni okres
+    const fresh = Date.now() - alertStaticTs < 600000;
+    const staticP = fresh ? Promise.resolve() : loadAlertStatic(token).then(() => { alertStaticTs = Date.now(); });
+    const prevP = (async () => {
       // poprzedni okres tej samej długości – do strzałek ↑/↓ przy koszcie kandydata
       try {
         const { since, until } = getDateRange(currentRange);
-        const d0 = new Date(since), d1 = new Date(until), len = Math.round((d1 - d0) / 864e5) + 1;
+        const d0 = new Date(since + 'T12:00:00'), d1 = new Date(until + 'T12:00:00'), len = Math.round((d1 - d0) / 864e5) + 1;
         const pu = new Date(d0); pu.setDate(pu.getDate() - 1); const ps = new Date(pu); ps.setDate(ps.getDate() - len + 1);
-        const f = x => x.toISOString().slice(0,10);
+        const f = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
         const tr = encodeURIComponent(`{"since":"${f(ps)}","until":"${f(pu)}"}`);
         const pj = await (await fetch(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets?fields=insights.time_range(${tr}){spend,actions}&limit=200&access_token=${token}`)).json();
         prevCpa = {};
         (pj.data || []).forEach(d => { const i = d.insights?.data?.[0]; const l = getLeads(i); if (i && l > 0) prevCpa[d.id] = parseFloat(i.spend||0) / l; });
       } catch(e) { prevCpa = {}; }
+    })();
+    await Promise.all([staticP, prevP]);
+  }
+  async function loadAlertStatic(token) {
+    try {
+      const url = `https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets`
+        + `?fields=insights.date_preset(last_30d){spend,impressions,clicks,actions}&limit=200&access_token=${token}`;
+      const j = await (await fetch(url)).json();
+      alert30 = {};
       (j.data || []).forEach(d => {
         const i = d.insights?.data?.[0];
         alert30[d.id] = { spend: i ? parseFloat(i.spend||0) : 0, impr: i ? parseInt(i.impressions||0) : 0,
