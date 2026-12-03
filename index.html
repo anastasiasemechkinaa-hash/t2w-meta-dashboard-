@@ -49,6 +49,8 @@
     .al-no { background:#fee2e2; color:#b91c1c; } .al-no:hover { background:#fecaca; }
     .al-pop-note { font-size:10px; color:#9aa3ad; margin-top:8px; }
     .al-done { font-weight:700; color:#374151; }
+    .mail-lbl { display:flex; align-items:center; gap:10px; font-size:12px; font-weight:600; color:#374151; margin-bottom:8px; }
+    .mail-lbl input { flex:1; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; font-family:inherit; font-size:13px; }
     .gchat-header-title h3 { font-size:16px !important; }
     .gchat-header-title p { color:#9ca3af !important; }
     .gchat-me { background:none; border:1px solid rgba(255,255,255,.25); color:#e5e7eb; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap; }
@@ -1204,6 +1206,10 @@
       <span data-emoji="🦄">🦄</span>
       <span data-emoji="👑">👑</span>
     </div>
+    <div class="nick-emoji-label" style="margin-top:14px">Powiadomienia e-mail o alertach</div>
+    <p style="font-size:12px;color:#6b7280;margin:0 0 8px">Alerty „Ustawienia” idą tylko do Anastasii, alerty „Budżet” – do obu osób. Wiadomości z czatu – do obu.</p>
+    <label class="mail-lbl">Anastasiia<input type="email" id="mailA" placeholder="adres e-mail"/></label>
+    <label class="mail-lbl">Kuba<input type="email" id="mailK" placeholder="adres e-mail"/></label>
     <button class="nick-save" onclick="saveNickname()">Zapisz i wejdź →</button>
   </div>
 </div>
@@ -3523,6 +3529,7 @@ function switchTab(name,btn){
             author_name: authorNick,
             author_emoji: authorEmoji,
             recipients: recipients || 'all',
+            to_email: (recipients === 'anastasiia' ? [MAILS.A] : [MAILS.A, MAILS.K]).filter(Boolean).join(','),
             dashboard_url: window.location.href,
             sent_at: new Date().toLocaleString('pl-PL')
           }
@@ -3606,8 +3613,13 @@ function switchTab(name,btn){
     }
   }
 
+  let MAILS = {};
+  async function loadMails() { try { MAILS = (await (await fetch(`${FB_URL}/comments/_emails.json`)).json()) || {}; } catch(e) { MAILS = {}; } }
+  loadMails();
   function changeProfile() {
     document.getElementById('nickInput').value = myNick;
+    document.getElementById('mailA').value = MAILS.A || '';
+    document.getElementById('mailK').value = MAILS.K || '';
     setupEmojiHandlers();
     document.getElementById('nickModal').classList.add('visible');
   }
@@ -3616,6 +3628,11 @@ function switchTab(name,btn){
     const v = document.getElementById('nickInput').value.trim();
     if (!v) { document.getElementById('nickInput').focus(); return; }
     myNick = v;
+    const mA = document.getElementById('mailA')?.value.trim() || '', mK = document.getElementById('mailK')?.value.trim() || '';
+    if (mA !== (MAILS.A || '') || mK !== (MAILS.K || '')) {
+      MAILS = { A: mA, K: mK };
+      fetch(`${FB_URL}/comments/_emails.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(MAILS) });
+    }
     localStorage.setItem('fb_nick', myNick);
     localStorage.setItem('fb_emoji', myEmoji);
     document.getElementById('nickModal').classList.remove('visible');
