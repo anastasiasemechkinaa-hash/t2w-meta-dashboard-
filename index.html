@@ -884,10 +884,11 @@
   #adsTable tbody td:nth-child(9)::before { content:'Aplikacje'; }
   #adsTable tbody td:nth-child(10)::before { content:'Koszt kandydata'; }
   #adsTable tbody td:nth-child(11)::before { content:'Otworzyli formularz'; }
-  #adsTable tbody td:nth-child(12)::before { content:'Kraje'; }
-  #adsTable tbody td:nth-child(13)::before { content:'Uwagi'; }
-  #adsTable tbody td:nth-child(14)::before { content:'Co zrobić?'; }
-  #adsTable tbody td:nth-child(14) { flex-wrap:wrap; }
+  #adsTable tbody td:nth-child(12)::before { content:'Kierowanie'; }
+  #adsTable tbody td:nth-child(13)::before { content:'Kraje'; }
+  #adsTable tbody td:nth-child(14)::before { content:'Uwagi'; }
+  #adsTable tbody td:nth-child(15)::before { content:'Co zrobić?'; }
+  #adsTable tbody td:nth-child(15) { flex-wrap:wrap; }
   .al-short { display:inline !important; } .who { display:inline-block !important; }
   .chat-fab { right:14px !important; bottom:14px !important; width:54px !important; height:54px !important; }
   .al-pop { width:calc(100vw - 24px) !important; left:12px !important; }
@@ -1127,6 +1128,7 @@
           <th onclick="sortTable('leads')">Aplikacje · telefony ↕<span class="tip" data-tip="📋 wysłane formularze na stronie (Meta) · 📞 kliknięcia w przycisk Zadzwoń w reklamie.">?</span></th>
           <th onclick="sortTable('cpa')">Koszt kandydata ↕<span class="tip" data-tip="Ile kosztuje jedna aplikacja: wydano ÷ aplikacje. Im mniej, tym lepiej.">?</span></th>
           <th onclick="sortTable('ga_open')">Otworzyli formularz* ↕<span class="tip" data-tip="Google Analytics w wybranym okresie, ze WSZYSTKICH źródeł (Meta, Google, wejścia bezpośrednie), dlatego więcej niż aplikacji z reklamy. Przybliżone: GA nie widzi osób bez zgody na cookies.">?</span></th>
+          <th>Kierowanie<span class="tip" data-tip="Na jaki obszar jest ustawiona reklama w Meta: kraj, województwo albo miasto z promieniem.">?</span></th>
           <th>Kraje*<span class="tip" data-tip="Skąd są osoby, które otworzyły formularz (Google Analytics, przybliżone).">?</span></th>
           <th style="text-align:center">Uwagi<span class="tip" data-tip="Zgłoś uwagę do konkretnej grupy reklam (np. zmiana stawki, wyłączenie). Trafi na czat i na maila.">?</span></th>
           <th onclick="sortTable('alert')">Co zrobić? ↕<span class="tip" data-tip="Przegląd codziennie o 9:00, ocena na podstawie ostatnich 30 dni. Czerwone = wymaga uwagi, pomarańczowe = do przemyślenia, zielone = OK.">?</span></th>
@@ -1431,7 +1433,6 @@
     if (!token) return;
     checkTokenExpiry(token);
     document.getElementById('tokenScreen').style.display = 'none';
-    document.getElementById('mainTabs').style.display = 'flex';
     document.getElementById('mainDash').classList.add('visible');
     document.getElementById('statusDot').classList.add('connected');
     document.getElementById('statusText').textContent = 'Połączono';
@@ -1490,7 +1491,7 @@
     const { since, until } = getDateRange(currentRange);
 
     try {
-      const fields = 'name,status,effective_status,daily_budget,campaign_id,campaign{name},created_time,start_time,learning_stage_info,ads.limit(50){effective_status}';
+      const fields = 'name,status,effective_status,daily_budget,campaign_id,campaign{name},created_time,start_time,learning_stage_info,targeting,ads.limit(50){effective_status}';
       const insightFields = 'spend,impressions,clicks,cpc,cpm,actions';
       const datePreset = `{"since":"${since}","until":"${until}"}`;
 
@@ -1597,6 +1598,17 @@
     const seen = {}; let t = 0, any = false;
     items.forEach(d => { const c = offerCode(d), g = gaFor(d); if (g && !seen[c]) { seen[c]=1; t += g.opened; any = true; } });
     return any ? `<span class="num" style="color:#6a1b9a;font-weight:700">${t}</span>` : '<span class="muted">—</span>';
+  }
+  const GEO_CC = {PL:'Polska',UA:'Ukraina',DE:'Niemcy',GB:'W. Brytania',IN:'Indie',PH:'Filipiny',NP:'Nepal',BD:'Bangladesz',CZ:'Czechy',SK:'Słowacja',LT:'Litwa',RO:'Rumunia',ID:'Indonezja',KH:'Kambodża',VN:'Wietnam',LK:'Sri Lanka'};
+  function geoCell(d) {
+    const g = d.targeting?.geo_locations; if (!g) return '<span class="muted">—</span>';
+    const out = [];
+    (g.countries || []).forEach(c => out.push(`${flag(c)} ${GEO_CC[c] || c}`));
+    (g.regions || []).forEach(r => out.push(`📍 ${r.name}`));
+    (g.cities || []).forEach(c => out.push(`📍 ${c.name}${c.radius ? ` +${c.radius} ${c.distance_unit === 'mile' ? 'mi' : 'km'}` : ''}`));
+    (g.custom_locations || []).forEach(c => out.push(`📍 ${c.name || c.address_string || 'punkt'}${c.radius ? ` +${c.radius} km` : ''}`));
+    if (!out.length) return '<span class="muted">—</span>';
+    return out.slice(0,3).join('<br>') + (out.length > 3 ? `<br><span class="muted">+${out.length-3} więcej</span>` : '');
   }
   function gaCountries(d) {
     const g = gaFor(d);
@@ -1872,6 +1884,7 @@
         <td></td>
         <td style="text-align:center">${campGaOpen(camp.items)}</td>
         <td></td>
+        <td></td>
         <td style="text-align:center"><button class="btn-comment" id="cbtn-${cid}" onclick="event.stopPropagation();openComments('${cid}','${camp.name.replace(/'/g,"\\'")}')">💬 Zgłoś</button></td>
         <td>${campAlertCell(camp.items)}</td>`;
       campTr.onclick = () => {
@@ -1919,6 +1932,7 @@
           <td>${appsCell(leads, calls)}</td>
           <td class="num">${leads>0?(spend/leads).toFixed(2)+' zł'+trendCell(d.id, spend/leads):'—'}</td>
           <td style="text-align:center">${gaOpenCell(d)}</td>
+          <td class="wrap" style="font-size:11px;color:#374151;min-width:130px">${geoCell(d)}</td>
           <td class="wrap" style="font-size:11px;color:#555;min-width:120px">${gaCountries(d)}</td>
           <td style="text-align:center"><button class="btn-comment" id="cbtn-${d.id}" onclick="event.stopPropagation();openComments('${d.id}','${d.name.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">💬 Zgłoś</button></td>
           <td>${alertCell(d)}</td>`;
@@ -3078,6 +3092,17 @@ function switchTab(name,btn){
     renderGoogleJSON(rows);
   }
 
+  // Status Google liczony z wydatków (GA4 nie podaje, czy kampania jest włączona w Google Ads)
+  function gStatusCell(name) {
+    const days = (gJsonData?.daily || []).filter(d => d.name === name && d.cost > 0).map(d => d.date).sort();
+    const all = (gJsonData?.daily || []).map(d => d.date).sort();
+    if (!days.length || !all.length) return '<span class="st-paused">BRAK WYDATKÓW</span>';
+    const last = days[days.length-1], newest = all[all.length-1];
+    const fmt = x => x.slice(8,10) + '.' + x.slice(5,7);
+    return last === newest
+      ? `<span class="st-active" title="Ostatni dzień w danych: ${fmt(newest)}">WYDAJE</span><div style="font-size:10px;color:#9aa3ad;font-weight:500">ost. wydatek ${fmt(last)}</div>`
+      : `<span class="st-paused">STOI</span><div style="font-size:10px;color:#9aa3ad;font-weight:500">ost. wydatek ${fmt(last)}</div>`;
+  }
   function renderGoogleJSON(rows) {
     document.getElementById('gTabBody').innerHTML = '';
     document.getElementById('gTabEmpty').style.display = rows.length === 0 ? 'block' : 'none';
@@ -3099,9 +3124,9 @@ function switchTab(name,btn){
           ${r.name}
         </td>
         <td style="padding:8px 12px;color:#666">${r.channel||'Paid Search'}</td>
-        <td style="padding:8px 12px"><span class="st-active">AKTYWNA</span></td>
+        <td style="padding:8px 12px">${gStatusCell(r.name)}</td>
         <td class="num" style="padding:8px 12px;color:#f98d07;font-weight:800">${cost > 0 ? cost.toLocaleString('pl', {minimumFractionDigits:2}) : '—'}</td>
-        <td class="num" style="padding:8px 12px">${(r.views||0).toLocaleString('pl')}</td>
+        <td class="num" style="padding:8px 12px">${(r.impressions||0).toLocaleString('pl')}</td>
         <td class="num" style="padding:8px 12px">${(r.clicks||0).toLocaleString('pl')}</td>
         <td class="num" style="padding:8px 12px">${ctr}</td>
         <td class="num" style="padding:8px 12px">${cpc}</td>
@@ -3139,9 +3164,15 @@ function switchTab(name,btn){
     const totSess  = rows.reduce((s,r)=>s+(r.sessions||0),0);
     const totConv  = rows.reduce((s,r)=>s+(r.conversions||0),0);
     const totCost  = rows.reduce((s,r)=>s+(r.cost||0),0);
-    document.getElementById('gCardImpr').textContent   = totViews.toLocaleString('pl');
-    document.getElementById('gCardClicks').textContent = totSess.toLocaleString('pl');
+    const totImpr2  = rows.reduce((s,r)=>s+(r.impressions||0),0);
+    const totClick2 = rows.reduce((s,r)=>s+(r.clicks||0),0);
+    const f2 = v => v.toLocaleString('pl',{minimumFractionDigits:2, maximumFractionDigits:2}) + ' zł';
+    document.getElementById('gCardImpr').textContent   = totImpr2.toLocaleString('pl');
+    document.getElementById('gCardClicks').textContent = totClick2.toLocaleString('pl');
     document.getElementById('gCardConv').textContent   = totConv;
+    document.getElementById('gCardCtr').textContent = totImpr2 ? (totClick2/totImpr2*100).toFixed(2)+'%' : '—';
+    document.getElementById('gCardCpc').textContent = totClick2 ? f2(totCost/totClick2) : '—';
+    document.getElementById('gCardCpa').textContent = totConv ? f2(totCost/totConv) : '—';
     const costEl = document.getElementById('gCardSpend');
     if (costEl) costEl.textContent = totCost > 0 ? totCost.toLocaleString('pl',{minimumFractionDigits:2})+' zł' : '—';
   }
@@ -3303,9 +3334,10 @@ function switchTab(name,btn){
     { idx: 9,  label: 'Aplikacje',        default: true,  locked: true },
     { idx: 10, label: 'Koszt kandydata',  default: true,  locked: true },
     { idx: 11, label: 'Otworzyli formularz', default: false, tip: 'Google Analytics: ile osób otworzyło formularz (wszystkie źródła, nie tylko reklama). Dane przybliżone – GA nie widzi osób bez zgody na cookies.' },
-    { idx: 12, label: 'Kraje',            default: false, tip: 'Google Analytics: z jakich krajów są osoby, które otworzyły formularz (przybliżone).' },
-    { idx: 13, label: 'Notatki',          default: true,  locked: true },
-    { idx: 14, label: 'Co zrobić?',       default: true,  locked: true },
+    { idx: 12, label: 'Kierowanie (obszar)', default: false, tip: 'Na jaki kraj, województwo albo miasto jest ustawiona reklama w Meta.' },
+    { idx: 13, label: 'Kraje',            default: false, tip: 'Google Analytics: z jakich krajów są osoby, które otworzyły formularz (przybliżone).' },
+    { idx: 14, label: 'Notatki',          default: true,  locked: true },
+    { idx: 15, label: 'Co zrobić?',       default: true,  locked: true },
   ];
 
   // ─── ZMIANA SZEROKOŚCI KOLUMN ───
@@ -3337,13 +3369,13 @@ function switchTab(name,btn){
       `<button class="col-tag ${colVisible[c.idx] ? 'on' : ''}" title="${c.tip||''}" onclick="colVisible[${c.idx}]=!colVisible[${c.idx}];applyColVisibility();buildColTags()">${colVisible[c.idx] ? '✓ ' : '+ '}${c.label}</button>`).join('');
   }
 
-  let colVisible = JSON.parse(localStorage.getItem('colVisible_v5') || 'null');
+  let colVisible = JSON.parse(localStorage.getItem('colVisible_v6') || 'null');
   if (!colVisible) resetColVisibility(true);
 
   function resetColVisibility(silent) {
     colVisible = {};
     COL_DEFS.forEach(c => colVisible[c.idx] = c.default);
-    if (!silent) { localStorage.setItem('colVisible_v5', JSON.stringify(colVisible)); applyColVisibility(); buildColPanel(); }
+    if (!silent) { localStorage.setItem('colVisible_v6', JSON.stringify(colVisible)); applyColVisibility(); buildColPanel(); }
   }
 
   function applyColVisibility() {
@@ -3352,7 +3384,7 @@ function switchTab(name,btn){
     ).join('\n');
     document.getElementById('colHideStyle').textContent = hidden;
     if (typeof buildColTags === 'function') setTimeout(buildColTags, 0);
-    localStorage.setItem('colVisible_v5', JSON.stringify(colVisible));
+    localStorage.setItem('colVisible_v6', JSON.stringify(colVisible));
   }
 
   function buildColPanel() {
