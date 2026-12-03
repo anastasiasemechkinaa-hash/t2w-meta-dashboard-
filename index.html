@@ -1501,7 +1501,7 @@
     const { since, until } = getDateRange(currentRange);
 
     try {
-      const fields = 'name,status,effective_status,daily_budget,campaign_id,campaign{name},created_time,start_time,learning_stage_info,targeting,ads.limit(50){effective_status}';
+      const fields = 'name,status,effective_status,daily_budget,campaign_id,campaign{name},created_time,start_time,learning_stage_info,targeting,ads.limit(50){effective_status,created_time}';
       const insightFields = 'spend,impressions,clicks,cpc,cpm,actions';
       const datePreset = `{"since":"${since}","until":"${until}"}`;
 
@@ -1687,8 +1687,20 @@
   const whoTag = a => a.who ? `<span class="who who-${a.who}" title="${WHO[a.who].name} – ${WHO[a.who].role}">→ ${WHO[a.who].name}</span>` : '';
   let onlyProblems = false;
   let DECIDED = {};
-  const DEC_TXT = { yes: '✓ zatwierdzone', no: '✕ odrzucone', done: '✓ zrobione', other: '✓ rozwiązane inaczej' };
-  function decOf(d, a) { const v = a.r && DECIDED[d.id + '_' + a.r]; return (v && Date.now() - v.ts < 14 * 864e5) ? v : null; }
+  const DEC_TXT = { yes: '✓ zatwierdzone', no: '✕ odrzucone', done: '✓ zrobione', other: '✓ rozwiązane inaczej', auto: '✓ poprawione' };
+  function decOf(d, a) {
+    const v = a.r && DECIDED[d.id + '_' + a.r];
+    if (v && Date.now() - v.ts < 14 * 864e5) return v;
+    // automatycznie: w grupie są nowe reklamy (ostatnie 14 dni) – problem poprawiony, czekamy na wyniki
+    if (a.r && ['noapp','cpa','rej','noimp'].includes(a.r)) {
+      const fresh = (d.ads?.data || []).filter(x => x.created_time && Date.now() - new Date(x.created_time) < 14 * 864e5 && !['PAUSED','DELETED','ARCHIVED','DISAPPROVED'].includes(x.effective_status));
+      if (fresh.length) {
+        const t = Math.max(...fresh.map(x => +new Date(x.created_time)));
+        return { s: 'auto', note: 'nowe reklamy od ' + new Date(t).toLocaleDateString('pl-PL') + ' – czekamy na wyniki', nick: 'automatycznie', ts: t };
+      }
+    }
+    return null;
+  }
   function decLabel(d, a) { const v = decOf(d, a); return v ? DEC_TXT[v.s] + (v.note ? ': ' + v.note : '') : ''; }
   function openAlert(id, btn) {
     closeAlert();
