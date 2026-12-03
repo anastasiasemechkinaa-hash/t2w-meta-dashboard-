@@ -1,6 +1,19 @@
 {
-  "updated": "2026-12-01T13:53:50.421859Z",
-  "this_month": [],
+  "updated": "2026-12-03T06:03:04.054834Z",
+  "this_month": [
+    {
+      "name": "EN oferty pracy",
+      "channel": "Paid Search",
+      "sessions": 23,
+      "views": 59,
+      "conversions": 1,
+      "users": 22,
+      "cost": 150.56,
+      "clicks": 35,
+      "impressions": 268,
+      "adgroups": []
+    }
+  ],
   "last_month": [
     {
       "name": "EN oferty pracy",
@@ -19,13 +32,13 @@
     {
       "name": "EN oferty pracy",
       "channel": "Paid Search",
-      "sessions": 363,
-      "views": 858,
-      "conversions": 9,
-      "users": 287,
-      "cost": 2372.06,
-      "clicks": 590,
-      "impressions": 2591,
+      "sessions": 358,
+      "views": 849,
+      "conversions": 10,
+      "users": 286,
+      "cost": 2313.07,
+      "clicks": 583,
+      "impressions": 2677,
       "adgroups": []
     }
   ],
@@ -33,13 +46,13 @@
     {
       "name": "EN oferty pracy",
       "channel": "Paid Search",
-      "sessions": 77,
-      "views": 189,
-      "conversions": 1,
-      "users": 66,
-      "cost": 460.74,
-      "clicks": 136,
-      "impressions": 676,
+      "sessions": 74,
+      "views": 188,
+      "conversions": 2,
+      "users": 69,
+      "cost": 462.14,
+      "clicks": 130,
+      "impressions": 732,
       "adgroups": []
     }
   ],
@@ -1221,6 +1234,18 @@
       "impressions": 99
     },
     {
+      "date": "2026-12-02",
+      "name": "EN oferty pracy",
+      "channel": "Paid Search",
+      "sessions": 12,
+      "views": 29,
+      "conversions": 0,
+      "users": 12,
+      "cost": 71.62,
+      "clicks": 17,
+      "impressions": 154
+    },
+    {
       "date": "2026-06-10",
       "name": "EN oferty pracy",
       "channel": "Paid Search",
@@ -1473,16 +1498,16 @@
       "impressions": 93
     },
     {
-      "date": "2026-06-04",
+      "date": "2026-12-01",
       "name": "EN oferty pracy",
       "channel": "Paid Search",
-      "sessions": 10,
-      "views": 26,
-      "conversions": 0,
-      "users": 8,
-      "cost": 9.35,
-      "clicks": 17,
-      "impressions": 46
+      "sessions": 11,
+      "views": 30,
+      "conversions": 1,
+      "users": 10,
+      "cost": 78.95,
+      "clicks": 18,
+      "impressions": 114
     },
     {
       "date": "2026-06-08",
@@ -1651,18 +1676,6 @@
       "cost": 72.14,
       "clicks": 21,
       "impressions": 99
-    },
-    {
-      "date": "2026-06-05",
-      "name": "EN oferty pracy",
-      "channel": "Paid Search",
-      "sessions": 9,
-      "views": 20,
-      "conversions": 0,
-      "users": 9,
-      "cost": 9.59,
-      "clicks": 10,
-      "impressions": 35
     },
     {
       "date": "2026-06-24",
@@ -2203,18 +2216,6 @@
       "cost": 38.4,
       "clicks": 10,
       "impressions": 68
-    },
-    {
-      "date": "2026-06-05",
-      "name": "USŁ: PL: Sprzedaż Rekrutacji i Użyczenia",
-      "channel": "Paid Search",
-      "sessions": 6,
-      "views": 12,
-      "conversions": 0,
-      "users": 6,
-      "cost": 56.18,
-      "clicks": 9,
-      "impressions": 57
     },
     {
       "date": "2026-06-17",
@@ -3079,18 +3080,6 @@
       "cost": 50.68,
       "clicks": 17,
       "impressions": 65
-    },
-    {
-      "date": "2026-06-04",
-      "name": "USŁ: PL: Sprzedaż Rekrutacji i Użyczenia",
-      "channel": "Paid Search",
-      "sessions": 3,
-      "views": 4,
-      "conversions": 0,
-      "users": 2,
-      "cost": 33.33,
-      "clicks": 6,
-      "impressions": 35
     },
     {
       "date": "2026-06-16",
