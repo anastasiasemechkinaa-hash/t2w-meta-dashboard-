@@ -1572,7 +1572,32 @@
     })();
     await Promise.all([staticP, prevP]);
   }
+  let adStats = {}; // adset_id -> [{name, status, created, spend, leads}]
+  async function loadAdStats(token) {
+    try {
+      const j = await (await fetch(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/ads?fields=name,adset_id,effective_status,created_time,insights.date_preset(last_30d){spend,actions}&limit=500&access_token=${token}`)).json();
+      adStats = {};
+      (j.data || []).forEach(a => { const i = a.insights?.data?.[0];
+        (adStats[a.adset_id] = adStats[a.adset_id] || []).push({ name: a.name, status: a.effective_status, created: +new Date(a.created_time), spend: i ? parseFloat(i.spend||0) : 0, leads: getLeads(i) }); });
+    } catch(e) { adStats = {}; }
+  }
+  // Dwie (lub więcej) aktywne reklamy w grupie: jedna wyraźnie słabsza od drugiej
+  function weakAd(d) {
+    const list = (adStats[d.id] || []).filter(a => a.status === 'ACTIVE' && Date.now() - a.created >= 7 * 864e5 && a.spend >= 40);
+    if (list.length < 2) return null;
+    const cpa = a => a.leads ? a.spend / a.leads : Infinity;
+    const best = list.reduce((x, y) => cpa(y) < cpa(x) ? y : x);
+    if (best.leads < 3) return null;
+    const worst = list.filter(a => a !== best).reduce((x, y) => cpa(y) > cpa(x) ? y : x);
+    const bad = worst.leads === 0 ? worst.spend >= 2 * cpa(best) : cpa(worst) >= 2 * cpa(best);
+    if (!bad) return null;
+    const z = v => v.toFixed(0) + ' zł';
+    const opis = a => `${a.name}: ${a.leads} apl. za ${z(a.spend)}${a.leads ? ' (' + z(a.spend / a.leads) + '/apl.)' : ''}`;
+    return { level: 'orange', who: 'A', r: 'weakad', title: `Słabsza reklama w grupie`,
+      text: `${opis(best)}<br>${opis(worst)}<br>Trzeba wyłączyć słabszą reklamę „${worst.name}”, żeby budżet szedł na lepszą.` };
+  }
   async function loadAlertStatic(token) {
+    const adP = loadAdStats(token);
     try {
       const url = `https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets`
         + `?fields=insights.date_preset(last_30d){spend,impressions,clicks,actions}&limit=200&access_token=${token}`;
@@ -1601,6 +1626,7 @@
       gaOffers = g.ga_offers?.offers || null;
       gaDaily = g.ga_offers_daily || null;
     } catch(e) { gaOffers = null; }
+    await adP;
   }
 
   function offerCode(d) { const m = (d.name||'').match(/^\s*(\d{3,4})/); return m ? m[1] : null; }
@@ -1694,6 +1720,7 @@
       text: `Przy ${z(budget)}/dzień Meta nie kończy fazy nauki. Trzeba podnieść budżet do min. 15 zł/dzień albo przenieść ofertę na OLX.` };
     if (cpa !== null && cpa > 100 && a.spend >= 100) return { level: 'orange', who:'K', r:'cpa', title: `Drogi kandydat: ${z(cpa)}`,
       text: 'Jedna aplikacja kosztuje ponad 100 zł. Warto rozważyć OLX albo nową reklamę.' };
+    { const w = weakAd(d); if (w) return w; }
     if (learnFail) return { level: 'orange', who:'K', r:'learn', title: 'Faza nauki ograniczona',
       text: 'Meta ma za mało aplikacji, żeby się nauczyć. Pomóc może wyższy budżet albo szersza grupa odbiorców.' };
     if (cpa !== null && cpa <= 40 && a.leads >= 3 && budget <= 10) return { level: 'green', who:'K', r:'cheap', title: `Tani kandydat: ${z(cpa)}`,
