@@ -62,6 +62,8 @@
     .header.zima .status-text { color: rgba(255,255,255,.75) !important; }
     .header.zima .help-btn { box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
     .al-done { font-weight:700; color:#374151; }
+    #dailyBox.ok { border-left-color:#22c55e !important; background:#f0fdf4 !important; }
+    #dailyBox.ok .daily-h { color:#15803d !important; }
     .daily-it { display:flex; gap:10px; align-items:flex-start; justify-content:space-between; padding:8px 0; border-top:1px solid #f1f1f1; }
     .daily-it:first-child { border-top:none; }
     .daily-it button { flex-shrink:0; background:#fff; border:1px solid #bbf7d0; color:#15803d; border-radius:999px; padding:5px 10px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; }
@@ -1711,6 +1713,7 @@
     const open = box.classList.contains('open');
     box.innerHTML = `<div class="daily-h daily-tog" onclick="this.parentNode.classList.toggle('open')"><span class="daily-tri">▸</span>Przegląd z ${dt.toLocaleDateString('pl-PL')} ${dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} (${ileTxt})</div><div class="daily-t">${lista}</div>`;
     if (open) box.classList.add('open');
+    box.classList.toggle('ok', nSpraw === 0);
     box.style.display = 'block';
   }
   async function closeDailyItem(k) {
