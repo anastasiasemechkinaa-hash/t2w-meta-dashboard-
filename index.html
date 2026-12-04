@@ -62,6 +62,11 @@
     .header.zima .status-text { color: rgba(255,255,255,.75) !important; }
     .header.zima .help-btn { box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
     .al-done { font-weight:700; color:#374151; }
+    .daily-tog { cursor:pointer; user-select:none; margin-bottom:0 !important; display:flex; align-items:center; gap:6px; }
+    .daily-tri { display:inline-block; transition:transform .15s; }
+    #dailyBox .daily-t { display:none; margin-top:6px; }
+    #dailyBox.open .daily-t { display:block; }
+    #dailyBox.open .daily-tri { transform:rotate(90deg); }
     .meta-upd { font-size:12px; color:#6b7280; margin-right:10px; white-space:nowrap; }
     .meta-upd.err { color:#b91c1c; font-weight:600; }
     .rep-alt2 { display:flex; gap:10px; margin-top:10px; }
@@ -1628,7 +1633,9 @@
       const box = document.getElementById('dailyBox');
       if (dv && dv.text && box) {
         const dt = new Date(dv.ts || Date.now());
-        box.innerHTML = `<div class="daily-h">Przegląd z ${dt.toLocaleDateString('pl-PL')} ${dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</div><div class="daily-t">${dv.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div>`;
+        const nSpraw = dv.text.split('\n').filter(l => /→ (Kuba|Anastasiia)/.test(l)).length;
+        const ileTxt = nSpraw === 0 ? 'wszystko OK' : nSpraw === 1 ? '1 sprawa' : (nSpraw < 5 ? nSpraw + ' sprawy' : nSpraw + ' spraw');
+        box.innerHTML = `<div class="daily-h daily-tog" onclick="this.parentNode.classList.toggle('open')"><span class="daily-tri">▸</span>Przegląd z ${dt.toLocaleDateString('pl-PL')} ${dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} (${ileTxt})</div><div class="daily-t">${dv.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div>`;
         box.style.display = 'block';
       }
     } catch(e) {}
@@ -1772,7 +1779,7 @@
     box.className = 'al-pop'; box.id = 'alPop';
     if (a.closed) {
       const v = decOf(d, a);
-      box.innerHTML = `<button class="al-x" onclick="closeAlert()" title="Zamknij">✕</button><div class="al-pop-h">${a.title}</div><div class="al-pop-g">${d.name}</div>
+      box.innerHTML = `<button class="al-x" onclick="closeAlert()" title="Zamknij">✕</button><div class="al-pop-h">${a.title}</div><div class="al-pop-g">${d.campaign?.name ? d.campaign.name + ' → ' : ''}${d.name}</div>
         <div class="al-pop-t">${DEC_TXT[v.s]}${v.note ? ': ' + v.note : ''}<br><span style="color:#9aa3ad;font-size:11px">${v.nick || ''}, ${new Date(v.ts).toLocaleDateString('pl-PL')} · wróci za 14 dni, jeśli problem nadal będzie</span></div>
         <div class="al-pop-move"><button onclick="reopenAlert('${id}')">↺ Otwórz ponownie</button></div>`;
       document.body.appendChild(box); const r0 = btn.getBoundingClientRect();
@@ -1780,7 +1787,7 @@
       setTimeout(() => document.addEventListener('click', outsideAlert), 0); return;
     }
     box.innerHTML = `<button class="al-x" onclick="closeAlert()" title="Zamknij">✕</button><div class="al-pop-h al-${a.level}-t">${a.title}</div>
-      <div class="al-pop-g">${d.name}</div>
+      <div class="al-pop-g">${d.campaign?.name ? d.campaign.name + ' → ' : ''}${d.name}</div>
       ${a.who ? `<div class="al-pop-w">${a.who==='K' ? '🧑‍💼 Decyzja: <b>Kuba</b>' : '🛠 Zajmuje się: <b>Anastasiia</b>'}</div>` : ''}
       <div class="al-pop-t">${a.text}</div>
       <div class="al-pop-b">
@@ -1838,7 +1845,7 @@
         + `Decyzję można zaznaczyć w dashboardzie (kolumna „Co zrobić?”): Zatwierdzam / Nie / Rozwiązane inaczej.`;
       try {
         await fetch(`${FB_URL}/comments/_notified/${k}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Date.now()) });
-        sendEmailNotification(d.name, txt, 'Dashboard', '⚠️', a.who === 'K' ? 'both' : 'anastasiia');
+        sendEmailNotification((d.campaign?.name ? d.campaign.name + ' → ' : '') + d.name, txt, 'Dashboard', '⚠️', a.who === 'K' ? 'both' : 'anastasiia');
       } catch(e) {}
     }
   }
