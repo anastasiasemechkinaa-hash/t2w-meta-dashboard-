@@ -62,6 +62,13 @@
     .header.zima .status-text { color: rgba(255,255,255,.75) !important; }
     .header.zima .help-btn { box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
     .al-done { font-weight:700; color:#374151; }
+    .daily-it { display:flex; gap:10px; align-items:flex-start; justify-content:space-between; padding:8px 0; border-top:1px solid #f1f1f1; }
+    .daily-it:first-child { border-top:none; }
+    .daily-it button { flex-shrink:0; background:#fff; border:1px solid #bbf7d0; color:#15803d; border-radius:999px; padding:5px 10px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .daily-it button:hover { background:#f0fdf4; }
+    .daily-who { color:#9aa3ad; font-size:11px; }
+    .daily-info { margin-top:6px; color:#6b7280; font-size:12px; }
+    @media (max-width:760px) { .daily-it { flex-direction:column; } }
     .daily-tog { cursor:pointer; user-select:none; margin-bottom:0 !important; display:flex; align-items:center; gap:6px; }
     .daily-tri { display:inline-block; transition:transform .15s; }
     #dailyBox .daily-t { display:none; margin-top:6px; }
@@ -1629,15 +1636,8 @@
     try { DECIDED = (await (await fetch(`${FB_URL}/comments/_decided.json`)).json()) || {}; } catch(e) { DECIDED = {}; }
     setTimeout(notifyNewAlerts, 1500);
     try {
-      const dv = await (await fetch(`${FB_URL}/comments/_daily.json`)).json();
-      const box = document.getElementById('dailyBox');
-      if (dv && dv.text && box) {
-        const dt = new Date(dv.ts || Date.now());
-        const nSpraw = dv.text.split('\n').filter(l => /→ (Kuba|Anastasiia)/.test(l)).length;
-        const ileTxt = nSpraw === 0 ? 'wszystko OK' : nSpraw === 1 ? '1 sprawa' : (nSpraw < 5 ? nSpraw + ' sprawy' : nSpraw + ' spraw');
-        box.innerHTML = `<div class="daily-h daily-tog" onclick="this.parentNode.classList.toggle('open')"><span class="daily-tri">▸</span>Przegląd z ${dt.toLocaleDateString('pl-PL')} ${dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} (${ileTxt})</div><div class="daily-t">${dv.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div>`;
-        box.style.display = 'block';
-      }
+      DAILY = await (await fetch(`${FB_URL}/comments/_daily.json`)).json();
+      renderDaily();
     } catch(e) {}
     try {
       const g = await (await fetch('google_data.json?t=' + Date.now())).json();
@@ -1689,8 +1689,52 @@
 
   // Reguły (ostatnie 30 dni, tylko aktywne grupy). Proste i ostrożne – żeby nie wymyślać problemów.
   let ASSIGN = {};
+  // ─── PRZEGLĄD 9:00: pozycje z przyciskiem „Naprawione / Nieaktualne” ───
+  let DAILY = null;
+  function dailyItems() {
+    const it = (DAILY && Array.isArray(DAILY.items)) ? DAILY.items : [];
+    return it.filter(x => x && x.adset_id && x.kod && !(DECIDED[x.adset_id + '_' + x.kod] && Date.now() - DECIDED[x.adset_id + '_' + x.kod].ts < 14 * 864e5));
+  }
+  function renderDaily() {
+    const box = document.getElementById('dailyBox'); const dv = DAILY;
+    if (!box || !dv || !dv.text) return;
+    const dt = new Date(dv.ts || Date.now());
+    const items = dailyItems();
+    const hasItems = Array.isArray(dv.items);
+    const nSpraw = hasItems ? items.length : dv.text.split('\n').filter(l => /→ (Kuba|Anastasiia)/.test(l)).length;
+    const ileTxt = nSpraw === 0 ? 'wszystko OK' : nSpraw === 1 ? '1 sprawa' : (nSpraw < 5 ? nSpraw + ' sprawy' : nSpraw + ' spraw');
+    const esc = t => String(t || '').replace(/</g,'&lt;');
+    const lista = hasItems
+      ? (items.length ? items.map((x, k) => `<div class="daily-it"><div>${esc(x.kampania ? x.kampania + ' → ' : '')}<b>${esc(x.grupa)}</b> – ${esc(x.tekst)} <span class="daily-who">→ ${x.who === 'K' ? 'Kuba' : 'Anastasiia'}</span></div><button onclick="event.stopPropagation();closeDailyItem(${k})">✓ Naprawione / Nieaktualne</button></div>`).join('') : '<div>Wszystko OK.</div>')
+        + (dv.info ? `<div class="daily-info">${esc(dv.info).replace(/\n/g,'<br>')}</div>` : '')
+      : esc(dv.text).replace(/\n/g,'<br>');
+    const open = box.classList.contains('open');
+    box.innerHTML = `<div class="daily-h daily-tog" onclick="this.parentNode.classList.toggle('open')"><span class="daily-tri">▸</span>Przegląd z ${dt.toLocaleDateString('pl-PL')} ${dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} (${ileTxt})</div><div class="daily-t">${lista}</div>`;
+    if (open) box.classList.add('open');
+    box.style.display = 'block';
+  }
+  async function closeDailyItem(k) {
+    if (!myNick) { initNickModal(); return; }
+    const x = dailyItems()[k]; if (!x) return;
+    const dk = x.adset_id + '_' + x.kod;
+    const rec = { s: 'done', note: 'z przeglądu 9:00: ' + x.tekst, nick: myNick, ts: Date.now() };
+    try {
+      await fetch(`${FB_URL}/comments/_decided/${dk}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) });
+      DECIDED[dk] = rec;
+      const txt = '✅ Naprawione / nieaktualne (przegląd 9:00): ' + x.tekst;
+      await fetch(`${FB_URL}/comments/${x.adset_id}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nick: myNick, emoji: myEmoji, text: txt, ts: Date.now(), adsetName: x.grupa }) });
+      sendEmailNotification((x.kampania ? x.kampania + ' → ' : '') + x.grupa, txt, myNick, myEmoji);
+      renderDaily(); if (typeof allData !== 'undefined' && allData) renderTable(allData);
+    } catch(e) { alert('Nie udało się zapisać'); }
+  }
   function getAlert(d) {
-    const a = getAlertRaw(d);
+    let a = getAlertRaw(d);
+    // pozycja z przeglądu 9:00 pokazuje się też przy grupie w kolumnie „Co zrobić?”
+    if (!a.r || a.level === 'none' || a.level === 'green') {
+      const x = dailyItems().find(y => String(y.adset_id) === String(d.id));
+      if (x) a = { level: x.kod === 'rej' || x.kod === 'noimp' || x.kod === 'noapp' ? 'red' : 'orange', who: x.who === 'K' ? 'K' : 'A', r: x.kod, title: 'Przegląd 9:00', text: x.tekst };
+    }
     if (a.r && ASSIGN[d.id + '_' + a.r]) a.who = ASSIGN[d.id + '_' + a.r];
     if (decOf(d, a)) { a.closed = true; a.openLevel = a.level; a.level = 'done'; }
     return a;
@@ -1822,6 +1866,7 @@
       const rec = { s: kind, note, nick: myNick, ts: Date.now() };
       await fetch(`${FB_URL}/comments/_decided/${dk}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) });
       DECIDED[dk] = rec;
+      if (typeof renderDaily === 'function') renderDaily();
       sendEmailNotification(d.name, txt, myNick, myEmoji);
       const p = document.getElementById('alPop');
       if (p) p.querySelector('.al-pop-b').innerHTML = `<div class="al-done">${DEC_TXT[kind]} – dziękuję</div>`;
