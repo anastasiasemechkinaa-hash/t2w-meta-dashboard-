@@ -50,7 +50,7 @@
     .al-pop-note { font-size:10px; color:#9aa3ad; margin-top:8px; }
     .snow-cv { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
     .header > *:not(.snow-cv) { position:relative; z-index:1; }
-    /* ─── Zima (grudzień–styczeń): nagłówek w bordowym gradiencie + biały śnieg; klasa .zima dodawana w „Śnieg w nagłówku” ─── */
+    /* ─── Nagłówek: bordowy gradient przez cały rok (klasa .zima), animacja zależy od pory roku ─── */
     .header.zima { background: linear-gradient(115deg,#3E0914 0%,#6B1226 38%,#8A1C2E 68%,#5A0F1F 100%) !important; border-bottom: 0 !important; box-shadow: 0 14px 30px -20px rgba(62,9,20,.85) !important; }
     .header.zima .logo span { color: #fff !important; }
     .header.zima .top-link { color: rgba(255,255,255,.8); }
@@ -4228,21 +4228,51 @@ function switchTab(name,btn){
   window.addEventListener('load', () => setTimeout(() => { if (document.getElementById('adsTable')?.style.display !== 'none') startTour(false); }, 2500));
 </script>
 <script>
-  // ─── Śnieg w nagłówku (grudzień–styczeń), drobny, nie przeszkadza w klikaniu ───
+  // ─── Nagłówek: zawsze bordowy gradient; animacja wg pory roku ───
+  // grudzień–luty: śnieg · marzec–maj: płatki kwiatów + ptaszek · czerwiec–sierpień: świetliki · wrzesień–listopad: liście
   (function(){
-    const m = new Date().getMonth(); if (m !== 11 && m !== 0) return;
     const h = document.querySelector('.header'); if (!h) return;
     h.classList.add('zima');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const m = new Date().getMonth();
+    const season = (m === 11 || m <= 1) ? 'snow' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'autumn';
     if (getComputedStyle(h).position === 'static') h.style.position = 'relative';
     const c = document.createElement('canvas'); c.className = 'snow-cv'; h.prepend(c);
-    const x = c.getContext('2d'); let W, H, f = [];
+    const x = c.getContext('2d'); let W, H, f = [], bird = null, t = 0;
+    const R = (a, b) => a + Math.random() * (b - a);
+    const PETALS = ['#ffd1dc', '#ffe4ec', '#fff0f5', '#ffc2d4', '#ffffff'];
+    const LEAVES = ['#F39200', '#e07b00', '#c2410c', '#f6b042', '#a16207'];
+    function make() {
+      if (season === 'snow') return { x: R(0, W), y: R(0, H), r: R(.6, 2), s: R(.15, .5), w: R(0, 6.28) };
+      if (season === 'spring') return { x: R(0, W), y: R(0, H), r: R(2.8, 4.6), s: R(.12, .3), w: R(0, 6.28), rot: R(0, 6.28), vr: R(-.02, .02), col: PETALS[Math.random() * PETALS.length | 0] };
+      if (season === 'summer') return { x: R(0, W), y: R(0, H), r: R(.8, 1.8), w: R(0, 6.28), vx: R(-.15, .15), vy: R(-.08, .08) };
+      return { x: R(0, W), y: R(0, H), r: R(3, 5), s: R(.2, .45), w: R(0, 6.28), rot: R(0, 6.28), vr: R(-.03, .03), col: LEAVES[Math.random() * LEAVES.length | 0] };
+    }
     function size(){ const r = h.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0);
-      const n = Math.round(W / 16); f = Array.from({length:n}, () => ({ x: Math.random()*W, y: Math.random()*H, r: .6 + Math.random()*1.4, s: .15 + Math.random()*.35, w: Math.random()*6.28 })); }
+      const dens = season === 'snow' ? 16 : season === 'summer' ? 40 : 45; f = Array.from({ length: Math.round(W / dens) }, make); }
     size(); addEventListener('resize', size);
-    (function tick(){ x.clearRect(0,0,W,H);
-      for (const p of f) { p.y += p.s; p.w += .02; p.x += Math.sin(p.w)*.25; if (p.y > H+2) { p.y = -2; p.x = Math.random()*W; }
-        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fillStyle = 'rgba(255,255,255,' + (.45 + p.r/4) + ')'; x.fill(); }
+    function petal(p) { x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.beginPath(); x.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.28); x.fillStyle = p.col; x.globalAlpha = .85; x.fill(); x.restore(); }
+    function leaf(p) { x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.beginPath(); x.moveTo(0, -p.r); x.quadraticCurveTo(p.r * .9, 0, 0, p.r); x.quadraticCurveTo(-p.r * .9, 0, 0, -p.r); x.fillStyle = p.col; x.globalAlpha = .85; x.fill(); x.restore(); }
+    function drawBird() {
+      if (!bird && season === 'spring' && Math.random() < 0.0015) bird = { x: -20, y: R(H * .25, H * .6), v: R(.9, 1.4) };
+      if (!bird) return;
+      bird.x += bird.v; const flap = Math.sin(t * .25) * 4, y = bird.y + Math.sin(t * .05) * 3;
+      x.beginPath(); x.moveTo(bird.x - 7, y - flap); x.quadraticCurveTo(bird.x - 3, y - 2, bird.x, y); x.quadraticCurveTo(bird.x + 3, y - 2, bird.x + 7, y - flap);
+      x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1.6; x.lineCap = 'round'; x.stroke();
+      if (bird.x > W + 20) bird = null;
+    }
+    (function tick(){ t++; x.clearRect(0,0,W,H);
+      for (const p of f) {
+        if (season === 'summer') {
+          p.x += p.vx; p.y += p.vy; p.w += .03; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+          const a = .25 + .5 * (Math.sin(p.w) + 1) / 2; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fillStyle = `rgba(255,214,120,${a})`; x.shadowColor = 'rgba(255,200,80,.9)'; x.shadowBlur = 6; x.fill(); x.shadowBlur = 0; continue;
+        }
+        p.y += p.s; p.w += .02; p.x += Math.sin(p.w) * (season === 'snow' ? .25 : .45); if (p.rot !== undefined) p.rot += p.vr;
+        if (p.y > H + 6) { p.y = -6; p.x = R(0, W); }
+        if (season === 'snow') { x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fillStyle = 'rgba(255,255,255,' + (.45 + p.r/4) + ')'; x.fill(); }
+        else if (season === 'spring') petal(p); else leaf(p);
+      }
+      x.globalAlpha = 1; drawBird();
       requestAnimationFrame(tick); })();
   })();
 </script>
