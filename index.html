@@ -363,6 +363,29 @@
       margin: 0 auto;
     }
     .google-panel.visible { display: block; }
+    /* ─── OLX ─── */
+    .olx-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+    .olx-head h2 { font-size:22px; font-weight:800; margin:0 0 4px; }
+    .olx-head p { font-size:13px; color:#6b7280; margin:0; }
+    .olx-add-btn, .olx-save { background:linear-gradient(135deg,#F39200,#d26a00); color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:700; font-family:inherit; cursor:pointer; }
+    .olx-cancel { background:#fff; border:1px solid #e5e7eb; color:#374151; border-radius:999px; padding:9px 18px; font-weight:700; font-family:inherit; cursor:pointer; }
+    .olx-form { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 12px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:16px; margin-bottom:16px; }
+    .olx-form label { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; color:#6b7280; }
+    .olx-form label.w2 { grid-column:span 2; } .olx-form label.w3 { grid-column:span 3; }
+    .olx-form input { border:1px solid #e5e7eb; border-radius:8px; padding:8px 10px; font-family:inherit; font-size:14px; color:#111; }
+    .olx-form input:focus { outline:2px solid #F39200; outline-offset:0; }
+    .olx-form-btns { grid-column:1/-1; display:flex; justify-content:flex-end; gap:8px; }
+    .olx-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .olx-table th { text-align:left; padding:10px 12px; background:#f9fafb; color:#6b7280; font-weight:700; font-size:12px; border-bottom:1px solid #e5e7eb; }
+    .olx-table td { padding:12px; border-bottom:1px solid #eef0f3; vertical-align:top; }
+    .olx-table a { color:#c2410c; font-weight:600; text-decoration:none; } .olx-table a:hover { text-decoration:underline; }
+    .olx-kod { font-weight:800; } .olx-sub { display:block; color:#6b7280; font-size:12px; margin-top:2px; }
+    .olx-st { display:inline-block; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:700; white-space:nowrap; }
+    .olx-st.on { background:#dcfce7; color:#15803d; } .olx-st.off { background:#f3f4f6; color:#6b7280; } .olx-st.plan { background:#fff7ed; color:#c2410c; }
+    .olx-act { display:flex; gap:6px; } .olx-act button { border:1px solid #e5e7eb; background:#fff; border-radius:8px; padding:4px 9px; font-size:12px; cursor:pointer; font-family:inherit; }
+    .olx-act button:hover { border-color:#F39200; color:#c2410c; }
+    .olx-empty { text-align:center; color:#9aa3ad; padding:28px !important; }
+    @media (max-width:760px){ .olx-form { grid-template-columns:1fr 1fr; } .olx-form label.w2, .olx-form label.w3 { grid-column:1/-1; } .olx-table thead { display:none; } .olx-table tr { display:block; border-bottom:1px solid #e5e7eb; } .olx-table td { display:block; border:0; padding:6px 12px; } }
     .google-coming-soon {
       text-align: center;
       padding: 80px 40px;
@@ -949,6 +972,7 @@
   <nav class="top-nav">
     <button class="top-link active" id="nav-meta" onclick="switchTab('meta')">Meta Ads</button>
     <button class="top-link" id="nav-google" onclick="switchTab('google')">Google Ads</button>
+    <button class="top-link" id="nav-olx" onclick="switchTab('olx')">OLX</button>
     <div class="top-dd">
       <button class="top-link" onclick="this.parentNode.classList.toggle('open')">Przydatne linki ▾</button>
       <div class="top-dd-menu">
@@ -1309,6 +1333,32 @@
   </div>
 </div>
 
+<!-- OLX PANEL (lista ogłoszeń OLX; dane w Firebase olx/<id>, wpisywane ręcznie) -->
+<div class="google-panel" id="olxPanel">
+  <div class="olx-head">
+    <div>
+      <h2>Ogłoszenia OLX</h2>
+      <p>Które oferty są na OLX i od kiedy do kiedy. Wyniki (telefony, wiadomości) na razie trzeba sprawdzać w OLX.</p>
+    </div>
+    <button class="olx-add-btn" onclick="olxForm()">+ Dodaj ogłoszenie</button>
+  </div>
+  <div class="olx-form" id="olxForm" style="display:none">
+    <input type="hidden" id="olxId">
+    <label>Nr oferty<input id="olxKod" placeholder="np. 939"></label>
+    <label class="w2">Nazwa oferty<input id="olxNazwa" placeholder="np. Sorter box collector"></label>
+    <label class="w2">Link do oferty time2work<input id="olxOferta" placeholder="https://time2work.pl/..."></label>
+    <label class="w2">Link do ogłoszenia OLX<input id="olxLink" placeholder="https://www.olx.pl/oferta/praca/..."></label>
+    <label>Aktywne od<input type="date" id="olxOd"></label>
+    <label>Aktywne do<input type="date" id="olxDo"></label>
+    <label class="w3">Uwagi<input id="olxUwagi" placeholder="np. kategoria Prace magazynowe, lokalizacja Borucino"></label>
+    <div class="olx-form-btns"><button class="olx-cancel" onclick="olxForm(false)">Anuluj</button><button class="olx-save" onclick="olxSave()">Zapisz</button></div>
+  </div>
+  <div class="table-wrap"><table class="olx-table">
+    <thead><tr><th>Oferta</th><th>Ogłoszenie OLX</th><th>Od – do</th><th>Status</th><th>Uwagi</th><th>Dodał(a)</th><th></th></tr></thead>
+    <tbody id="olxBody"><tr><td colspan="7" class="olx-empty">Ładowanie…</td></tr></tbody>
+  </table></div>
+</div>
+
 <!-- GOOGLE ADS PANEL -->
 <div class="google-panel" id="googlePanel">
 
@@ -1461,11 +1511,72 @@
   document.addEventListener('click', e => { document.querySelectorAll('.top-dd.open').forEach(d => { if (!d.contains(e.target)) d.classList.remove('open'); }); });
   function openPicker(id) { const el = document.getElementById(id); try { el.showPicker(); } catch(e) { el.focus(); } }
   function switchTab(tab) {
-    ['meta','google'].forEach(t => document.getElementById('nav-' + t)?.classList.toggle('active', t === tab));
+    ['meta','google','olx'].forEach(t => document.getElementById('nav-' + t)?.classList.toggle('active', t === tab));
     document.getElementById('tab-meta').classList.toggle('active', tab === 'meta');
     document.getElementById('tab-google').classList.toggle('active', tab === 'google');
     document.getElementById('mainDash').classList.toggle('visible', tab === 'meta');
     document.getElementById('googlePanel').classList.toggle('visible', tab === 'google');
+    document.getElementById('olxPanel').classList.toggle('visible', tab === 'olx');
+    if (tab === 'olx') olxLoad();
+  }
+
+  // ─── OLX: lista ogłoszeń (Firebase olx/<id>; wpisy ręczne, bez połączenia z OLX) ───
+  let OLX = {};
+  const olxEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const olxUrl = u => /^https:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
+  const olxD = d => d ? d.split('-').reverse().join('.') : '…';
+  function olxStatus(r) {
+    const dz = new Date().toISOString().slice(0, 10);
+    if (r.od && r.od > dz) return ['plan', 'zaplanowane'];
+    if (r.do && r.do < dz) return ['off', 'zakończone'];
+    return ['on', 'aktywne'];
+  }
+  async function olxLoad() {
+    try { OLX = (await (await fetch(`${FB_URL}/comments/_olx.json`)).json()) || {}; } catch(e) { OLX = {}; }
+    olxRender();
+  }
+  function olxRender() {
+    const body = document.getElementById('olxBody'); if (!body) return;
+    const rows = Object.entries(OLX).map(([id, r]) => Object.assign({ id }, r))
+      .sort((a, b) => (olxStatus(a)[0] === 'on' ? 0 : 1) - (olxStatus(b)[0] === 'on' ? 0 : 1) || String(b.od || '').localeCompare(String(a.od || '')));
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="7" class="olx-empty">Brak ogłoszeń. Kliknij „+ Dodaj ogłoszenie”.</td></tr>'; return; }
+    body.innerHTML = rows.map(r => {
+      const st = olxStatus(r), of = olxUrl(r.oferta), ol = olxUrl(r.link);
+      return `<tr>
+        <td><span class="olx-kod">${olxEsc(r.kod)}</span>${r.nazwa ? `<span class="olx-sub">${olxEsc(r.nazwa)}</span>` : ''}${of ? `<span class="olx-sub"><a href="${olxEsc(of)}" target="_blank" rel="noopener">oferta na time2work ↗</a></span>` : ''}</td>
+        <td>${ol ? `<a href="${olxEsc(ol)}" target="_blank" rel="noopener">Otwórz w OLX ↗</a>` : '<span class="olx-sub">brak linku</span>'}</td>
+        <td style="white-space:nowrap">${olxD(r.od)} – ${olxD(r.do)}</td>
+        <td><span class="olx-st ${st[0]}">${st[1]}</span></td>
+        <td>${olxEsc(r.uwagi)}</td>
+        <td><span class="olx-sub">${olxEsc(r.nick)}</span></td>
+        <td><div class="olx-act"><button onclick="olxForm('${olxEsc(r.id)}')">Edytuj</button><button onclick="olxDel('${olxEsc(r.id)}')">Usuń</button></div></td>
+      </tr>`;
+    }).join('');
+  }
+  function olxForm(id) {
+    const f = document.getElementById('olxForm');
+    if (id === false) { f.style.display = 'none'; return; }
+    const r = (id && OLX[id]) || {};
+    document.getElementById('olxId').value = id || '';
+    [['olxKod','kod'],['olxNazwa','nazwa'],['olxOferta','oferta'],['olxLink','link'],['olxOd','od'],['olxDo','do'],['olxUwagi','uwagi']]
+      .forEach(([el, k]) => document.getElementById(el).value = r[k] || (k === 'od' && !id ? new Date().toISOString().slice(0, 10) : ''));
+    f.style.display = 'grid'; document.getElementById('olxKod').focus();
+  }
+  async function olxSave() {
+    if (!myNick) { initNickModal(); return; }
+    const v = el => document.getElementById(el).value.trim();
+    const rec = { kod: v('olxKod'), nazwa: v('olxNazwa'), oferta: v('olxOferta'), link: v('olxLink'), od: v('olxOd'), do: v('olxDo'), uwagi: v('olxUwagi'), nick: myNick, ts: Date.now() };
+    if (!rec.kod) { alert('Wpisz numer oferty'); return; }
+    if ((rec.link && !olxUrl(rec.link)) || (rec.oferta && !olxUrl(rec.oferta))) { alert('Linki muszą zaczynać się od https://'); return; }
+    const id = v('olxId');
+    try {
+      await fetch(`${FB_URL}/comments/_olx/${id ? encodeURIComponent(id) : ''}.json`.replace('/.json', '.json'), { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) });
+      olxForm(false); olxLoad();
+    } catch(e) { alert('Nie udało się zapisać'); }
+  }
+  async function olxDel(id) {
+    if (!OLX[id] || !confirm('Usunąć ogłoszenie ' + (OLX[id].kod || '') + ' z listy? (w OLX nic się nie zmieni)')) return;
+    try { await fetch(`${FB_URL}/comments/_olx/${encodeURIComponent(id)}.json`, { method: 'DELETE' }); olxLoad(); } catch(e) { alert('Nie udało się usunąć'); }
   }
 
   // ─── INIT ───
