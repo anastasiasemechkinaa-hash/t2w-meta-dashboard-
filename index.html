@@ -1555,7 +1555,7 @@
       populateCampaignFilter(allData);
       showLoader(false);
       { const u = document.getElementById('metaUpd'); if (u) { u.textContent = 'Dane z Meta · aktualizacja: ' + new Date().toLocaleString('pl-PL'); u.classList.remove('err'); } }
-      loadSinceFix(token).then(() => { renderTable(allData); if (typeof buildColTags === 'function') buildColTags(); });
+      loadSinceFix(token).then(() => { renderTable(allData); if (typeof buildColTags === 'function') buildColTags(); notifyNewAlerts(); });
     } catch(e) {
       showLoader(false);
       showError('Błąd API: ' + e.message);
@@ -1636,7 +1636,7 @@
     } catch(e) { console.warn('alert30', e); }
     try { ASSIGN = (await (await fetch(`${FB_URL}/comments/_assign.json`)).json()) || {}; } catch(e) { ASSIGN = {}; }
     try { DECIDED = (await (await fetch(`${FB_URL}/comments/_decided.json`)).json()) || {}; } catch(e) { DECIDED = {}; }
-    setTimeout(notifyNewAlerts, 1500);
+    await loadLastComments();
     try {
       DAILY = await (await fetch(`${FB_URL}/comments/_daily.json`)).json();
       renderDaily();
@@ -1765,6 +1765,8 @@
   }
   function getAlertRaw(d) {
     if (d.status !== 'ACTIVE') return { level: 'none', title: '', text: '' };
+    const adsL = d.ads?.data || [];
+    if (adsL.length && !adsL.some(x => !['PAUSED','ADSET_PAUSED','CAMPAIGN_PAUSED','DELETED','ARCHIVED'].includes(x.effective_status))) return { level: 'none', title: 'Wszystkie reklamy wyłączone', text: '' };
     const fx = sinceFix[d.id];
     const a = fx || alert30[d.id] || { spend: 0, impr: 0, clicks: 0, leads: 0 };
     const budget = d.daily_budget ? parseInt(d.daily_budget)/100 : 0;
@@ -1779,6 +1781,7 @@
       text: 'Trzeba usunąć z reklamy liczbę godzin pracy i opłaty pracownika (np. za zakwaterowanie) i dodać nową reklamę.' };
     if (ageDays >= 3 && a.impr === 0) return { level: 'red', who:'A', r:'noimp', title: 'Reklama się nie wyświetla',
       text: 'Trzeba sprawdzić, czy inna grupa z tymi samymi odbiorcami jej nie wypiera, i czy reklamy nie są odrzucone.' };
+    if (ageDays < 7) return { level: 'none', title: 'Nowa – ocena po 7 dniach', text: '' };
     if (a.spend >= 150 && a.leads === 0) return { level: 'red', who:'K', r:'noapp', title: `Brak aplikacji za ${z(a.spend)}`,
       text: 'Trzeba wyłączyć grupę albo zmienić reklamę. Taniej może być na OLX (ok. 270 zł/mies.).' };
     if (learnFail && budget < 15) return { level: 'orange', who:'K', r:'budget', title: 'Za mały budżet',
@@ -1813,9 +1816,21 @@
   let onlyProblems = false;
   let DECIDED = {};
   const DEC_TXT = { yes: '✓ zatwierdzone', no: '✕ odrzucone', done: '✓ zrobione', other: '✓ rozwiązane inaczej', auto: '✓ poprawione' };
+  let LASTCOMMENT = {};
+  async function loadLastComments() {
+    try {
+      const all = (await (await fetch(`${FB_URL}/comments.json`)).json()) || {};
+      LASTCOMMENT = {};
+      Object.entries(all).forEach(([k, v]) => { if (k.startsWith('_') || !v || typeof v !== 'object') return;
+        Object.values(v).forEach(c => { if (!c || !c.ts || !c.text || c.nick === 'Dashboard') return;
+          if (!LASTCOMMENT[k] || c.ts > LASTCOMMENT[k].ts) LASTCOMMENT[k] = c; }); });
+    } catch(e) {}
+  }
   function decOf(d, a) {
     const v = a.r && DECIDED[d.id + '_' + a.r];
     if (v && Date.now() - v.ts < 14 * 864e5) return v;
+    const lc = a.r && LASTCOMMENT[String(d.id).replace(/\W/g,'_')];
+    if (lc && Date.now() - lc.ts < 14 * 864e5) return { s: 'other', note: `omówione – ${lc.nick} ${new Date(lc.ts).toLocaleDateString('pl-PL')}: „${String(lc.text).slice(0, 120)}”`, nick: lc.nick, ts: lc.ts };
     return null;
   }
   function decLabel(d, a) { const v = decOf(d, a); return v ? DEC_TXT[v.s] + (v.note ? ': ' + v.note : '') : ''; }
