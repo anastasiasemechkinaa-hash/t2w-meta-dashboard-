@@ -1,0 +1,148 @@
+{
+"2026-12-07": {
+"1117259927": {
+"t": "Sorter box collector - Service Man",
+"s": "active",
+"v": 0,
+"a": 0,
+"p": 0,
+"o": 0
+},
+"1101194138": {
+"t": "Pracownik biurowy z j. niemieckim",
+"s": "outdated",
+"v": 431,
+"a": 5,
+"p": 4,
+"o": 4
+},
+"1106422398": {
+"t": "Praca Pracownik produkcji",
+"s": "outdated",
+"v": 588,
+"a": 17,
+"p": 26,
+"o": 3
+},
+"1105242574": {
+"t": "Pracownik biurowy",
+"s": "outdated",
+"v": 1985,
+"a": 25,
+"p": 9,
+"o": 2
+},
+"1101211651": {
+"t": "Recruitment & Legalization Support Specialist",
+"s": "outdated",
+"v": 291,
+"a": 21,
+"p": 6,
+"o": 1
+},
+"1098154821": {
+"t": "Оббивальник меблів",
+"s": "outdated",
+"v": 61,
+"a": 2,
+"p": 3,
+"o": 0
+},
+"1098152733": {
+"t": "Швачка - Ruda Śląska, 33 zł/год",
+"s": "outdated",
+"v": 151,
+"a": 3,
+"p": 9,
+"o": 2
+},
+"1098151769": {
+"t": "Швачка - Ruda Śląska, 33 zł/год",
+"s": "limited",
+"v": 0,
+"a": 0,
+"p": 0,
+"o": 0
+},
+"1098138954": {
+"t": "Mushroom picker / sorter",
+"s": "outdated",
+"v": 398,
+"a": 3,
+"p": 5,
+"o": 1
+},
+"1090758023": {
+"t": "Specjalista ds. legalizacji z ukraińskim/rosyjskim i angielskim",
+"s": "outdated",
+"v": 825,
+"a": 40,
+"p": 26,
+"o": 4
+},
+"1094181843": {
+"t": "Production Worker",
+"s": "outdated",
+"v": 214,
+"a": 6,
+"p": 6,
+"o": 0
+},
+"1094182638": {
+"t": "Робітник на виробництво",
+"s": "outdated",
+"v": 44,
+"a": 1,
+"p": 1,
+"o": 0
+},
+"1094180821": {
+"t": "Production Worker",
+"s": "moderated",
+"v": 23,
+"a": 0,
+"p": 4,
+"o": 0
+},
+"1092857637": {
+"t": "Specjalista ds. legalizacji",
+"s": "outdated",
+"v": 262,
+"a": 7,
+"p": 7,
+"o": 0
+},
+"1087900997": {
+"t": "Koordynator terenowy (koordynacja pracowników tymczasowych)",
+"s": "removed_by_user",
+"v": 228,
+"a": 0,
+"p": 3,
+"o": 0
+},
+"1070358271": {
+"t": "Specjalista ds. obsługi klienta z językiem rumuńskim",
+"s": "outdated",
+"v": 456,
+"a": 0,
+"p": 10,
+"o": 0
+},
+"1067681363": {
+"t": "Zbieracz pieczarek",
+"s": "outdated",
+"v": 419,
+"a": 0,
+"p": 19,
+"o": 0
+},
+"1061741756": {
+"t": "Zbieracz pieczarek",
+"s": "limited",
+"v": 0,
+"a": 0,
+"p": 0,
+"o": 0
+}
+}
+}
