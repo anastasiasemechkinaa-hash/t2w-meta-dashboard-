@@ -384,6 +384,10 @@
     .olx-st.on { background:#dcfce7; color:#15803d; } .olx-st.off { background:#f3f4f6; color:#6b7280; } .olx-st.plan { background:#fff7ed; color:#c2410c; }
     .olx-act { display:flex; gap:6px; } .olx-act button { border:1px solid #e5e7eb; background:#fff; border-radius:8px; padding:4px 9px; font-size:12px; cursor:pointer; font-family:inherit; }
     .olx-act button:hover { border-color:#F39200; color:#c2410c; }
+    .olx-tags { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+    .olx-tags button { border:1px solid #e5e7eb; background:#fff; color:#374151; border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .olx-tags button span { color:#9aa3ad; margin-left:4px; font-weight:700; }
+    .olx-tags button.on { background:#2C2C2B; color:#fff; border-color:#2C2C2B; } .olx-tags button.on span { color:#F39200; }
     .olx-empty { text-align:center; color:#9aa3ad; padding:28px !important; }
     @media (max-width:760px){ .olx-form { grid-template-columns:1fr 1fr; } .olx-form label.w2, .olx-form label.w3 { grid-column:1/-1; } .olx-table thead { display:none; } .olx-table tr { display:block; border-bottom:1px solid #e5e7eb; } .olx-table td { display:block; border:0; padding:6px 12px; } }
     .google-coming-soon {
@@ -1336,33 +1340,11 @@
 <!-- OLX PANEL (lista ogłoszeń OLX; dane w Firebase olx/<id>, wpisywane ręcznie) -->
 <div class="google-panel" id="olxPanel">
   <div class="olx-head">
-    <div>
-      <h2>Ogłoszenia OLX</h2>
-      <p>Które oferty są na OLX i od kiedy do kiedy. Statystyki (wyświetlenia, telefon, obserwujący) pobierają się z OLX automatycznie co rano.</p>
-    </div>
-    <button class="olx-add-btn" onclick="olxForm()">+ Dodaj ogłoszenie</button>
+    <div><h2>Ogłoszenia OLX</h2><p id="olxApiInfo">Dane z konta OLX time2work, pobierane automatycznie co rano (tylko odczyt).</p></div>
   </div>
-  <div class="olx-form" id="olxForm" style="display:none">
-    <input type="hidden" id="olxId">
-    <label>Nr oferty<input id="olxKod" placeholder="np. 939"></label>
-    <label class="w2">Nazwa oferty<input id="olxNazwa" placeholder="np. Sorter box collector"></label>
-    <label class="w2">Link do oferty time2work<input id="olxOferta" placeholder="https://time2work.pl/..."></label>
-    <label class="w2">Link do ogłoszenia OLX<input id="olxLink" placeholder="https://www.olx.pl/oferta/praca/..."></label>
-    <label>Aktywne od<input type="date" id="olxOd"></label>
-    <label>Aktywne do<input type="date" id="olxDo"></label>
-    <label class="w3">Uwagi<input id="olxUwagi" placeholder="np. kategoria Prace magazynowe, lokalizacja Borucino"></label>
-    <div class="olx-form-btns"><button class="olx-cancel" onclick="olxForm(false)">Anuluj</button><button class="olx-save" onclick="olxSave()">Zapisz</button></div>
-  </div>
+  <div class="olx-tags" id="olxTags"></div>
   <div class="table-wrap"><table class="olx-table">
-    <thead><tr><th>Oferta</th><th>Ogłoszenie OLX</th><th>Od – do</th><th>Status</th><th>Uwagi</th><th>Dodał(a)</th><th></th></tr></thead>
-    <tbody id="olxBody"><tr><td colspan="7" class="olx-empty">Ładowanie…</td></tr></tbody>
-  </table></div>
-  <div class="olx-head" style="margin-top:28px">
-    <div><h2>Statystyki z OLX</h2><p id="olxApiInfo">Dane z konta OLX time2work (tylko odczyt).</p></div>
-    <label class="olx-sub" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="olxShowOld" onchange="olxApiRender()"> pokaż zakończone i usunięte</label>
-  </div>
-  <div class="table-wrap"><table class="olx-table">
-    <thead><tr><th>Ogłoszenie</th><th>Status</th><th style="text-align:right">Wyświetlenia</th><th style="text-align:right">Telefon</th><th style="text-align:right">Obserwujący</th><th>Ważne do</th></tr></thead>
+    <thead><tr><th>Ogłoszenie</th><th>Status</th><th style="text-align:right">Wyświetlenia</th><th style="text-align:right">Telefon</th><th style="text-align:right">Zapisali<span class="tip" data-tip="Ile osób dodało ogłoszenie do obserwowanych (serduszko w OLX).">?</span></th><th>Ważne do</th></tr></thead>
     <tbody id="olxApiBody"><tr><td colspan="6" class="olx-empty">Ładowanie…</td></tr></tbody>
   </table></div>
 </div>
@@ -1539,22 +1521,25 @@
     if (r.do && r.do < dz) return ['off', 'zakończone'];
     return ['on', 'aktywne'];
   }
-  let OLXAPI = null;
+  let OLXAPI = null; let OLX_FILTER = 'akt';
   const OLX_ST = { active: ['on','aktywne'], limited: ['plan','limit / czeka na płatność'], moderated: ['plan','w moderacji'], new: ['plan','nowe'], outdated: ['off','zakończone'], removed_by_user: ['off','usunięte'], disabled: ['off','wyłączone'], unpaid: ['plan','nieopłacone'] };
   async function olxLoad() {
-    try { OLX = (await (await fetch(`${FB_URL}/comments/_olx.json`)).json()) || {}; } catch(e) { OLX = {}; }
     try { OLXAPI = await (await fetch('olx_data.json?t=' + Date.now())).json(); } catch(e) { OLXAPI = null; }
-    olxRender(); olxApiRender();
+    olxApiRender();
   }
   function olxApiRender() {
     const body = document.getElementById('olxApiBody'); if (!body) return;
     const info = document.getElementById('olxApiInfo');
     if (!OLXAPI) { body.innerHTML = '<tr><td colspan="6" class="olx-empty">Brak danych z OLX.</td></tr>'; return; }
     if (info) info.textContent = 'Dane z konta OLX time2work (tylko odczyt) · aktualizacja: ' + new Date(OLXAPI.updated).toLocaleString('pl-PL');
-    const showOld = document.getElementById('olxShowOld')?.checked;
+    const grp = a => a.status === 'active' ? 'akt' : ['limited','moderated','new','unpaid'].includes(a.status) ? 'czeka' : a.status === 'removed_by_user' ? 'usun' : 'konc';
+    const all = OLXAPI.adverts || [];
+    const TAGS = [['akt','Aktywne'],['czeka','Czekają (limit / moderacja)'],['konc','Zakończone'],['usun','Usunięte'],['all','Wszystkie']];
+    const tg = document.getElementById('olxTags');
+    if (tg) tg.innerHTML = TAGS.map(([k, l]) => { const n = k === 'all' ? all.length : all.filter(a => grp(a) === k).length; return `<button class="${OLX_FILTER === k ? 'on' : ''}" onclick="OLX_FILTER='${k}';olxApiRender()">${l} <span>${n}</span></button>`; }).join('');
     const rank = a => ({ active: 0, limited: 1, moderated: 1, new: 1, unpaid: 1 }[a.status] ?? 2);
-    const rows = (OLXAPI.adverts || []).filter(a => showOld || rank(a) < 2).sort((a, b) => rank(a) - rank(b) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
-    if (!rows.length) { body.innerHTML = '<tr><td colspan="6" class="olx-empty">Brak aktywnych ogłoszeń. Zaznacz „pokaż zakończone”, żeby zobaczyć poprzednie.</td></tr>'; return; }
+    const rows = all.filter(a => OLX_FILTER === 'all' || grp(a) === OLX_FILTER).sort((a, b) => rank(a) - rank(b) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="6" class="olx-empty">Brak ogłoszeń w tym filtrze.</td></tr>'; return; }
     const n = v => v == null ? '—' : Number(v).toLocaleString('pl-PL');
     body.innerHTML = rows.map(a => { const st = OLX_ST[a.status] || ['off', a.status || '—'], u = olxUrl(a.url);
       return `<tr><td>${u ? `<a href="${olxEsc(u)}" target="_blank" rel="noopener">${olxEsc(a.title)} ↗</a>` : olxEsc(a.title)}${a.created_at ? `<span class="olx-sub">od ${olxEsc(String(a.created_at).slice(0,10).split('-').reverse().join('.'))}</span>` : ''}</td>
