@@ -1510,7 +1510,7 @@
     document.getElementById('mainDash').classList.toggle('visible', tab === 'meta');
     document.getElementById('googlePanel').classList.toggle('visible', tab === 'google');
     document.getElementById('olxPanel').classList.toggle('visible', tab === 'olx');
-    if (tab === 'olx') olxLoad();
+    if (tab === 'olx') { olxLoad().then(() => setTimeout(() => startTour(false), 400)); }
   }
 
   // ─── OLX: lista ogłoszeń (Firebase olx/<id>; wpisy ręczne, bez połączenia z OLX) ───
@@ -4354,7 +4354,7 @@ function switchTab(name,btn){
 </script>
 <script>
   // ─── ONBOARDING (przewodnik) – startuje sam przy pierwszej wizycie, potem z przycisku "Jak to działa?" ───
-  const TOUR = [
+  const TOUR_META = [
     { sel: '.date-row', t: 'Okres', x: 'Wybierz, za jaki czas chcesz widzieć dane: dziś, 7 dni, 30 dni, ten miesiąc albo własne daty.' },
     { sel: '#colTags', t: 'Filtry i dodatkowe kolumny', x: '„Tylko do poprawy” pokazuje wyłącznie grupy, przy których coś trzeba zrobić. „Pokaż też” dodaje kolumny, np. budżet dzienny albo kraje kandydatów – kliknij jeszcze raz, żeby schować.' },
     { sel: '#adsTable thead', t: 'Tabela', x: 'Kampania ma pod sobą grupy reklam (zwykle jedna grupa = jedna oferta). Kliknij wiersz kampanii, żeby rozwinąć. Najważniejsze: Wydano, Aplikacje i Koszt kandydata. Najedź na „?” przy nazwie kolumny, żeby zobaczyć wyjaśnienie.' },
@@ -4363,14 +4363,24 @@ function switchTab(name,btn){
     { sel: '.chat-fab', t: 'Czat', x: 'Wspólny czat Kuby i Anastasii. Zielona liczba = nowe wiadomości.' },
     { sel: '.btn-generate', t: 'Raport', x: 'Raport za wybrany okres – domyślnie wszystkie grupy, które wydały pieniądze (także już wyłączone). Dostaniesz link albo PDF.' },
   ];
+  const TOUR_OLX = [
+    { sel: '#olxPanel .olx-head', t: 'Ogłoszenia OLX', x: 'Tu są wszystkie ogłoszenia z konta OLX time2work. Dane pobierają się z OLX automatycznie raz dziennie rano (tylko odczyt – z dashboardu nie da się nic dodać ani zmienić w OLX). Obok tytułu widać, kiedy była ostatnia aktualizacja.' },
+    { sel: '#olxTags', t: 'Filtry', x: 'Domyślnie widać tylko aktywne ogłoszenia (także nowe, które OLX jeszcze sprawdza). Kliknij „Zakończone”, „Usunięte” albo „Wszystkie”, żeby zobaczyć wcześniejsze. Liczba obok = ile ogłoszeń jest w danym filtrze.' },
+    { sel: '#olxPanel .olx-table thead', t: 'Kolumny', x: '<b>Wyświetlenia</b> – ile razy ktoś otworzył ogłoszenie. <b>Aplikacje</b> – ile osób napisało albo wysłało CV przez OLX. <b>Telefon</b> – ile osób kliknęło „pokaż numer”. <b>Zapisali</b> – ile osób dodało ogłoszenie do obserwowanych (serduszko).' },
+    { sel: '#olxPanel .olx-table thead th:nth-last-child(3)', t: 'Koszt ogłoszenia', x: 'OLX nie podaje ceny w danych, więc koszt wpisujemy ręcznie: kliknij „+ wpisz” w wierszu ogłoszenia i podaj kwotę (np. 279,90).' },
+    { sel: '#olxPanel .olx-table thead th:nth-last-child(2)', t: 'Koszt kandydata', x: 'Liczy się sam: koszt ogłoszenia ÷ aplikacje. Dzięki temu można porównać OLX z Meta Ads – po miesiącu robimy automatyczne porównanie dla ofert, które są w obu kanałach (np. 939 i 1149).' },
+  ];
+  let TOUR = TOUR_META, tourKey = 'tourDone_v1';
   let tourI = 0;
   function startTour(force) {
-    try { if (!force && localStorage.getItem('tourDone_v1')) return; } catch(e) {}
+    const olx = document.getElementById('olxPanel')?.classList.contains('visible');
+    TOUR = olx ? TOUR_OLX : TOUR_META; tourKey = olx ? 'tourOlxDone_v1' : 'tourDone_v1';
+    try { if (!force && localStorage.getItem(tourKey)) return; } catch(e) {}
     tourI = 0; showTour();
   }
   function endTour() {
     document.getElementById('tourDim')?.remove(); document.getElementById('tourCard')?.remove();
-    try { localStorage.setItem('tourDone_v1', '1'); } catch(e) {}
+    try { localStorage.setItem(tourKey, '1'); } catch(e) {}
   }
   function showTour() {
     endTourUi();
