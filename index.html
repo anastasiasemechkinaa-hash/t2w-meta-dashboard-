@@ -165,7 +165,7 @@
     /* onboarding */
     .tour-dim { position:fixed; inset:0; z-index:3000; pointer-events:none; }
     .tour-hole { position:absolute; border-radius:12px; box-shadow:0 0 0 9999px rgba(17,24,39,.55); transition: all .25s ease; pointer-events:none; }
-    .tour-card { position:fixed; z-index:3001; width:340px; background:#fff; border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,.25); padding:18px 20px; font-size:13px; color:#374151; }
+    .tour-card { transition: top .25s ease, left .25s ease; position:fixed; z-index:3001; width:340px; background:#fff; border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,.25); padding:18px 20px; font-size:13px; color:#374151; }
     .tour-card h4 { margin:0 0 6px; font-size:15px; color:#111827; }
     .tour-step { font-size:11px; color:#F39200; font-weight:700; margin-bottom:4px; }
     .tour-btns { display:flex; gap:8px; margin-top:14px; align-items:center; }
@@ -1344,6 +1344,7 @@
 <div class="google-panel" id="olxPanel">
   <div class="olx-head">
     <div><h2>Ogłoszenia OLX</h2><p id="olxApiInfo">Dane z konta OLX time2work, pobierane automatycznie co rano (tylko odczyt).</p></div>
+    <button class="btn-refresh btn-soft" id="olxRefreshBtn" onclick="olxRefresh()" title="Pobierz najnowsze dane z OLX">↻ Odśwież dane</button>
   </div>
   <div class="olx-tags" id="olxTags"></div>
   <div class="table-wrap"><table class="olx-table">
@@ -1525,6 +1526,16 @@
     return ['on', 'aktywne'];
   }
   let OLXAPI = null; let OLX_FILTER = 'akt'; let OLX_KOSZT = {};
+  async function olxRefresh() {
+    const b = document.getElementById('olxRefreshBtn'); const before = OLXAPI?.updated || '';
+    try { await fetch(`${FB_URL}/comments/_olx_refresh.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Date.now()) }); } catch(e) { alert('Nie udało się zlecić odświeżenia'); return; }
+    b.disabled = true; b.textContent = '⏳ Pobieram z OLX… (do ~10 min)';
+    let n = 0; const iv = setInterval(async () => {
+      n++; let d = null; try { d = await (await fetch('olx_data.json?t=' + Date.now())).json(); } catch(e) {}
+      if (d && d.updated && d.updated !== before) { clearInterval(iv); OLXAPI = d; olxApiRender(); b.disabled = false; b.textContent = '✓ Odświeżone'; setTimeout(() => b.textContent = '↻ Odśwież dane', 4000); }
+      else if (n > 40) { clearInterval(iv); b.disabled = false; b.textContent = '↻ Odśwież dane'; }
+    }, 30000);
+  }
   async function olxKoszt(id) {
     const v = prompt('Koszt ogłoszenia w OLX (zł), np. 279,90:', OLX_KOSZT[id] != null ? String(OLX_KOSZT[id]).replace('.', ',') : '');
     if (v === null) return; const num = parseFloat(String(v).replace(',', '.').replace(/[^0-9.]/g, ''));
@@ -4383,26 +4394,33 @@ function switchTab(name,btn){
     try { localStorage.setItem(tourKey, '1'); } catch(e) {}
   }
   function showTour() {
-    endTourUi();
     const st = TOUR[tourI]; const el = document.querySelector(st.sel);
-    const dim = document.createElement('div'); dim.className = 'tour-dim'; dim.id = 'tourDim';
-    const hole = document.createElement('div'); hole.className = 'tour-hole'; dim.appendChild(hole);
-    document.body.appendChild(dim);
-    const card = document.createElement('div'); card.className = 'tour-card'; card.id = 'tourCard';
+    let dim = document.getElementById('tourDim'), card = document.getElementById('tourCard'), hole;
+    const first = !dim;
+    if (first) {
+      dim = document.createElement('div'); dim.className = 'tour-dim'; dim.id = 'tourDim';
+      hole = document.createElement('div'); hole.className = 'tour-hole'; dim.appendChild(hole); document.body.appendChild(dim);
+      card = document.createElement('div'); card.className = 'tour-card'; card.id = 'tourCard'; card.style.visibility = 'hidden'; document.body.appendChild(card);
+    } else hole = dim.querySelector('.tour-hole');
     card.innerHTML = `<div class="tour-step">Krok ${tourI+1} z ${TOUR.length}</div><h4>${st.t}</h4><div>${st.x}</div>
       <div class="tour-btns"><button class="t-skip" onclick="endTour()">Pomiń</button>${tourI ? '<button class="t-prev" onclick="tourI--;showTour()">Wstecz</button>' : ''}
       <button class="t-next" onclick="${tourI === TOUR.length-1 ? 'endTour()' : 'tourI++;showTour()'}">${tourI === TOUR.length-1 ? 'Gotowe' : 'Dalej'}</button></div>`;
-    document.body.appendChild(card);
+    const place = () => {
+      if (!el) { hole.style.display = 'none'; card.style.top = '30%'; card.style.left = 'calc(50% - 170px)'; card.style.visibility = 'visible'; return; }
+      hole.style.display = '';
+      const r = el.getBoundingClientRect(), pad = 6, ch = card.offsetHeight || 200;
+      Object.assign(hole.style, { left: (r.left-pad)+'px', top: (r.top-pad)+'px', width: (r.width+pad*2)+'px', height: (r.height+pad*2)+'px' });
+      let top = r.bottom + 14; if (top + ch > window.innerHeight - 10) top = Math.max(14, r.top - ch - 14);
+      card.style.top = top + 'px'; card.style.left = Math.max(14, Math.min(r.left, window.innerWidth - 360)) + 'px';
+      card.style.visibility = 'visible';
+    };
     if (el) {
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      setTimeout(() => {
-        const r = el.getBoundingClientRect(), pad = 6;
-        Object.assign(hole.style, { left: (r.left-pad)+'px', top: (r.top-pad)+'px', width: (r.width+pad*2)+'px', height: (r.height+pad*2)+'px' });
-        let top = r.bottom + 14; if (top + 200 > window.innerHeight) top = Math.max(14, r.top - 220);
-        card.style.top = top + 'px'; card.style.left = Math.max(14, Math.min(r.left, window.innerWidth - 360)) + 'px';
-      }, 350);
-    } else { hole.style.display = 'none'; card.style.top = '30%'; card.style.left = 'calc(50% - 170px)'; }
+      const r = el.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > window.innerHeight - 40) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+    }
+    requestAnimationFrame(place);
   }
+
   function endTourUi() { document.getElementById('tourDim')?.remove(); document.getElementById('tourCard')?.remove(); }
   window.addEventListener('load', () => setTimeout(() => { if (document.getElementById('adsTable')?.style.display !== 'none') startTour(false); }, 2500));
 </script>

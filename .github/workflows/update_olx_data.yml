@@ -2,7 +2,8 @@ name: Update OLX Data
 
 on:
   schedule:
-    - cron: '15 6 * * *'   # codziennie 6:15 UTC (7:15/8:15 Warszawa)
+    - cron: '15 6 * * *'        # codziennie 6:15 UTC (7:15/8:15 Warszawa)
+    - cron: '*/10 7-16 * * 1-5' # w godzinach pracy: sprawdza, czy ktoś kliknął „Odśwież dane” w dashboardzie
   workflow_dispatch:
 
 jobs:
@@ -15,20 +16,41 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Czy pobierać teraz?
+        id: gate
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime
+          ev = os.environ.get("GITHUB_EVENT_NAME"); cron = os.environ.get("CRON", "")
+          go = True
+          if ev == "schedule" and cron.startswith("*/10"):
+              fb = "https://t2w-ads-dashboard-default-rtdb.europe-west1.firebasedatabase.app/comments/_olx_refresh.json"
+              req = json.load(urllib.request.urlopen(fb, timeout=20)) or 0
+              try: last = json.load(open("olx_data.json"))["updated"]
+              except Exception: last = "1970-01-01T00:00:00Z"
+              last_ms = datetime.datetime.fromisoformat(last.replace("Z", "+00:00")).timestamp() * 1000
+              go = bool(req) and req > last_ms
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={'true' if go else 'false'}\n")
+          print("pobieranie:", go)
+          PY
+        env:
+          CRON: ${{ github.event.schedule }}
       - name: Fetch OLX (tylko odczyt)
+        if: steps.gate.outputs.go == 'true'
         env:
           OLX_CLIENT_ID: ${{ secrets.OLX_CLIENT_ID }}
           OLX_CLIENT_SECRET: ${{ secrets.OLX_CLIENT_SECRET }}
           OLX_REFRESH_TOKEN: ${{ secrets.OLX_REFRESH_TOKEN }}
         run: python olx/fetch_olx_data.py
       - name: Zapisz nowy refresh token (OLX zmienia go przy odświeżeniu)
-        if: hashFiles('new_refresh_token.txt') != ''
+        if: steps.gate.outputs.go == 'true' && hashFiles('new_refresh_token.txt') != ''
         env:
           GH_TOKEN: ${{ secrets.GH_PAT_SECRETS }}
         run: |
           gh secret set OLX_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < new_refresh_token.txt
           rm new_refresh_token.txt
       - name: Commit & push olx_data.json
+        if: steps.gate.outputs.go == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
