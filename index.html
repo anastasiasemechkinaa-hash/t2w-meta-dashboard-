@@ -1344,8 +1344,8 @@
   </div>
   <div class="olx-tags" id="olxTags"></div>
   <div class="table-wrap"><table class="olx-table">
-    <thead><tr><th>Ogłoszenie</th><th>Status</th><th style="text-align:right">Wyświetlenia</th><th style="text-align:right">Telefon</th><th style="text-align:right">Zapisali<span class="tip" data-tip="Ile osób dodało ogłoszenie do obserwowanych (serduszko w OLX).">?</span></th><th>Ważne do</th></tr></thead>
-    <tbody id="olxApiBody"><tr><td colspan="6" class="olx-empty">Ładowanie…</td></tr></tbody>
+    <thead><tr><th>Ogłoszenie</th><th>Status</th><th style="text-align:right">Wyświetlenia</th><th style="text-align:right">Aplikacje<span class="tip" data-tip="Ile osób napisało / wysłało CV przez OLX (rozmowy przy ogłoszeniu).">?</span></th><th style="text-align:right">Telefon</th><th style="text-align:right">Zapisali<span class="tip" data-tip="Ile osób dodało ogłoszenie do obserwowanych (serduszko w OLX).">?</span></th><th>Ważne do</th></tr></thead>
+    <tbody id="olxApiBody"><tr><td colspan="7" class="olx-empty">Ładowanie…</td></tr></tbody>
   </table></div>
 </div>
 
@@ -1530,7 +1530,7 @@
   function olxApiRender() {
     const body = document.getElementById('olxApiBody'); if (!body) return;
     const info = document.getElementById('olxApiInfo');
-    if (!OLXAPI) { body.innerHTML = '<tr><td colspan="6" class="olx-empty">Brak danych z OLX.</td></tr>'; return; }
+    if (!OLXAPI) { body.innerHTML = '<tr><td colspan="7" class="olx-empty">Brak danych z OLX.</td></tr>'; return; }
     if (info) info.textContent = 'Dane z konta OLX time2work (tylko odczyt) · aktualizacja: ' + new Date(OLXAPI.updated).toLocaleString('pl-PL');
     const grp = a => a.status === 'active' ? 'akt' : ['limited','moderated','new','unpaid'].includes(a.status) ? 'czeka' : a.status === 'removed_by_user' ? 'usun' : 'konc';
     const all = OLXAPI.adverts || [];
@@ -1539,12 +1539,12 @@
     if (tg) tg.innerHTML = TAGS.map(([k, l]) => { const n = k === 'all' ? all.length : all.filter(a => grp(a) === k).length; return `<button class="${OLX_FILTER === k ? 'on' : ''}" onclick="OLX_FILTER='${k}';olxApiRender()">${l} <span>${n}</span></button>`; }).join('');
     const rank = a => ({ active: 0, limited: 1, moderated: 1, new: 1, unpaid: 1 }[a.status] ?? 2);
     const rows = all.filter(a => OLX_FILTER === 'all' || grp(a) === OLX_FILTER).sort((a, b) => rank(a) - rank(b) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
-    if (!rows.length) { body.innerHTML = '<tr><td colspan="6" class="olx-empty">Brak ogłoszeń w tym filtrze.</td></tr>'; return; }
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="7" class="olx-empty">Brak ogłoszeń w tym filtrze.</td></tr>'; return; }
     const n = v => v == null ? '—' : Number(v).toLocaleString('pl-PL');
     body.innerHTML = rows.map(a => { const st = OLX_ST[a.status] || ['off', a.status || '—'], u = olxUrl(a.url);
       return `<tr><td>${u ? `<a href="${olxEsc(u)}" target="_blank" rel="noopener">${olxEsc(a.title)} ↗</a>` : olxEsc(a.title)}${a.created_at ? `<span class="olx-sub">od ${olxEsc(String(a.created_at).slice(0,10).split('-').reverse().join('.'))}</span>` : ''}</td>
         <td><span class="olx-st ${st[0]}">${olxEsc(st[1])}</span></td>
-        <td style="text-align:right">${n(a.views)}</td><td style="text-align:right"><b>${n(a.phone_views)}</b></td><td style="text-align:right">${n(a.observers)}</td>
+        <td style="text-align:right">${n(a.views)}</td><td style="text-align:right"><b>${n(a.applications)}</b></td><td style="text-align:right"><b>${n(a.phone_views)}</b></td><td style="text-align:right">${n(a.observers)}</td>
         <td style="white-space:nowrap">${a.valid_to ? olxEsc(String(a.valid_to).slice(0,10).split('-').reverse().join('.')) : '—'}</td></tr>`; }).join('');
   }
   function olxRender() {

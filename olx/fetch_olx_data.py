@@ -25,7 +25,18 @@ for a in ads:
     st = {}
     try: st = get(f"/adverts/{a['id']}/statistics", tok).get("data", {})
     except Exception as e: st = {"error": str(e)[:100]}
-    out.append({"id": a.get("id"), "title": a.get("title"), "status": a.get("status"), "url": a.get("url"),
+    # aplikacje = rozmowy (wiadomości / CV) przy ogłoszeniu; liczymy tylko ilość, treści nie zapisujemy
+    apl = 0
+    try:
+        o2 = 0
+        while True:
+            th = get(f"/threads?advert_id={a['id']}&offset={o2}&limit=50", tok)
+            th = th.get("data", th) if isinstance(th, dict) else th
+            apl += len(th or [])
+            if len(th or []) < 50: break
+            o2 += 50
+    except Exception: apl = None
+    out.append({"applications": apl, "id": a.get("id"), "title": a.get("title"), "status": a.get("status"), "url": a.get("url"),
                 "created_at": a.get("created_at"), "valid_to": a.get("valid_to"),
                 "views": st.get("advert_views"), "phone_views": st.get("phone_views"), "observers": st.get("users_observing", st.get("observers"))})
 json.dump({"updated": datetime.datetime.utcnow().isoformat() + "Z", "adverts": out}, open("olx_data.json", "w"), ensure_ascii=False, indent=1)
