@@ -1533,7 +1533,7 @@
     try { await fetch(`${FB_URL}/comments/_olx_koszt/${id}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(num) }); } catch(e) {}
     olxApiRender();
   }
-  const OLX_ST = { active: ['on','aktywne'], limited: ['plan','limit / czeka na płatność'], moderated: ['plan','w moderacji'], new: ['plan','nowe'], outdated: ['off','zakończone'], removed_by_user: ['off','usunięte'], disabled: ['off','wyłączone'], unpaid: ['plan','nieopłacone'] };
+  const OLX_ST = { active: ['on','aktywne'], limited: ['plan','limit / czeka na płatność'], moderated: ['plan','w moderacji'], new: ['plan','nowe – OLX sprawdza'], outdated: ['off','zakończone'], removed_by_user: ['off','usunięte'], disabled: ['off','wyłączone'], unpaid: ['plan','nieopłacone'] };
   async function olxLoad() {
     try { OLXAPI = await (await fetch('olx_data.json?t=' + Date.now())).json(); } catch(e) { OLXAPI = null; }
     try { OLX_KOSZT = (await (await fetch(`${FB_URL}/comments/_olx_koszt.json`)).json()) || {}; } catch(e) { OLX_KOSZT = {}; }
@@ -1544,7 +1544,7 @@
     const info = document.getElementById('olxApiInfo');
     if (!OLXAPI) { body.innerHTML = '<tr><td colspan="9" class="olx-empty">Brak danych z OLX.</td></tr>'; return; }
     if (info) info.textContent = 'Dane z konta OLX time2work (tylko odczyt) · aktualizacja: ' + new Date(OLXAPI.updated).toLocaleString('pl-PL');
-    const grp = a => a.status === 'active' ? 'akt' : ['limited','moderated','new','unpaid'].includes(a.status) ? 'czeka' : a.status === 'removed_by_user' ? 'usun' : 'konc';
+    const grp = a => ['active','new'].includes(a.status) ? 'akt' : ['limited','moderated','unpaid'].includes(a.status) ? 'czeka' : a.status === 'removed_by_user' ? 'usun' : 'konc';
     const all = OLXAPI.adverts || [];
     const TAGS = [['akt','Aktywne'],['czeka','Czekają (limit / moderacja)'],['konc','Zakończone'],['usun','Usunięte'],['all','Wszystkie']];
     const tg = document.getElementById('olxTags');
