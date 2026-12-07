@@ -388,6 +388,8 @@
     .olx-tags button { border:1px solid #e5e7eb; background:#fff; color:#374151; border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; }
     .olx-tags button span { color:#9aa3ad; margin-left:4px; font-weight:700; }
     .olx-tags button.on { background:#2C2C2B; color:#fff; border-color:#2C2C2B; } .olx-tags button.on span { color:#F39200; }
+    .olx-koszt { border:1px dashed #d1d5db; background:#fff; border-radius:8px; padding:3px 8px; font-family:inherit; font-size:12.5px; cursor:pointer; color:#374151; }
+    .olx-koszt:hover { border-color:#F39200; }
     .olx-empty { text-align:center; color:#9aa3ad; padding:28px !important; }
     @media (max-width:760px){ .olx-form { grid-template-columns:1fr 1fr; } .olx-form label.w2, .olx-form label.w3 { grid-column:1/-1; } .olx-table thead { display:none; } .olx-table tr { display:block; border-bottom:1px solid #e5e7eb; } .olx-table td { display:block; border:0; padding:6px 12px; } }
     .google-coming-soon {
@@ -1344,8 +1346,8 @@
   </div>
   <div class="olx-tags" id="olxTags"></div>
   <div class="table-wrap"><table class="olx-table">
-    <thead><tr><th>Ogłoszenie</th><th>Status</th><th style="text-align:right">Wyświetlenia</th><th style="text-align:right">Aplikacje<span class="tip" data-tip="Ile osób napisało / wysłało CV przez OLX (rozmowy przy ogłoszeniu).">?</span></th><th style="text-align:right">Telefon</th><th style="text-align:right">Zapisali<span class="tip" data-tip="Ile osób dodało ogłoszenie do obserwowanych (serduszko w OLX).">?</span></th><th>Ważne do</th></tr></thead>
-    <tbody id="olxApiBody"><tr><td colspan="7" class="olx-empty">Ładowanie…</td></tr></tbody>
+    <thead><tr><th>Ogłoszenie</th><th>Status</th><th style="text-align:right">Wyświetlenia</th><th style="text-align:right">Aplikacje<span class="tip" data-tip="Ile osób napisało / wysłało CV przez OLX (rozmowy przy ogłoszeniu).">?</span></th><th style="text-align:right">Telefon</th><th style="text-align:right">Zapisali<span class="tip" data-tip="Ile osób dodało ogłoszenie do obserwowanych (serduszko w OLX).">?</span></th><th style="text-align:right">Koszt ogłoszenia<span class="tip" data-tip="Ile zapłaciliśmy za to ogłoszenie w OLX. Kliknij, żeby wpisać (OLX nie podaje tego w API).">?</span></th><th style="text-align:right">Koszt kandydata<span class="tip" data-tip="Koszt ogłoszenia ÷ aplikacje.">?</span></th><th>Ważne do</th></tr></thead>
+    <tbody id="olxApiBody"><tr><td colspan="9" class="olx-empty">Ładowanie…</td></tr></tbody>
   </table></div>
 </div>
 
@@ -1521,16 +1523,25 @@
     if (r.do && r.do < dz) return ['off', 'zakończone'];
     return ['on', 'aktywne'];
   }
-  let OLXAPI = null; let OLX_FILTER = 'akt';
+  let OLXAPI = null; let OLX_FILTER = 'akt'; let OLX_KOSZT = {};
+  async function olxKoszt(id) {
+    const v = prompt('Koszt ogłoszenia w OLX (zł), np. 279,90:', OLX_KOSZT[id] != null ? String(OLX_KOSZT[id]).replace('.', ',') : '');
+    if (v === null) return; const num = parseFloat(String(v).replace(',', '.').replace(/[^0-9.]/g, ''));
+    if (isNaN(num)) return;
+    OLX_KOSZT[id] = num;
+    try { await fetch(`${FB_URL}/comments/_olx_koszt/${id}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(num) }); } catch(e) {}
+    olxApiRender();
+  }
   const OLX_ST = { active: ['on','aktywne'], limited: ['plan','limit / czeka na płatność'], moderated: ['plan','w moderacji'], new: ['plan','nowe'], outdated: ['off','zakończone'], removed_by_user: ['off','usunięte'], disabled: ['off','wyłączone'], unpaid: ['plan','nieopłacone'] };
   async function olxLoad() {
     try { OLXAPI = await (await fetch('olx_data.json?t=' + Date.now())).json(); } catch(e) { OLXAPI = null; }
+    try { OLX_KOSZT = (await (await fetch(`${FB_URL}/comments/_olx_koszt.json`)).json()) || {}; } catch(e) { OLX_KOSZT = {}; }
     olxApiRender();
   }
   function olxApiRender() {
     const body = document.getElementById('olxApiBody'); if (!body) return;
     const info = document.getElementById('olxApiInfo');
-    if (!OLXAPI) { body.innerHTML = '<tr><td colspan="7" class="olx-empty">Brak danych z OLX.</td></tr>'; return; }
+    if (!OLXAPI) { body.innerHTML = '<tr><td colspan="9" class="olx-empty">Brak danych z OLX.</td></tr>'; return; }
     if (info) info.textContent = 'Dane z konta OLX time2work (tylko odczyt) · aktualizacja: ' + new Date(OLXAPI.updated).toLocaleString('pl-PL');
     const grp = a => a.status === 'active' ? 'akt' : ['limited','moderated','new','unpaid'].includes(a.status) ? 'czeka' : a.status === 'removed_by_user' ? 'usun' : 'konc';
     const all = OLXAPI.adverts || [];
@@ -1539,12 +1550,12 @@
     if (tg) tg.innerHTML = TAGS.map(([k, l]) => { const n = k === 'all' ? all.length : all.filter(a => grp(a) === k).length; return `<button class="${OLX_FILTER === k ? 'on' : ''}" onclick="OLX_FILTER='${k}';olxApiRender()">${l} <span>${n}</span></button>`; }).join('');
     const rank = a => ({ active: 0, limited: 1, moderated: 1, new: 1, unpaid: 1 }[a.status] ?? 2);
     const rows = all.filter(a => OLX_FILTER === 'all' || grp(a) === OLX_FILTER).sort((a, b) => rank(a) - rank(b) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
-    if (!rows.length) { body.innerHTML = '<tr><td colspan="7" class="olx-empty">Brak ogłoszeń w tym filtrze.</td></tr>'; return; }
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="9" class="olx-empty">Brak ogłoszeń w tym filtrze.</td></tr>'; return; }
     const n = v => v == null ? '—' : Number(v).toLocaleString('pl-PL');
     body.innerHTML = rows.map(a => { const st = OLX_ST[a.status] || ['off', a.status || '—'], u = olxUrl(a.url);
       return `<tr><td>${u ? `<a href="${olxEsc(u)}" target="_blank" rel="noopener">${olxEsc(a.title)} ↗</a>` : olxEsc(a.title)}${a.created_at ? `<span class="olx-sub">od ${olxEsc(String(a.created_at).slice(0,10).split('-').reverse().join('.'))}</span>` : ''}</td>
         <td><span class="olx-st ${st[0]}">${olxEsc(st[1])}</span></td>
-        <td style="text-align:right">${n(a.views)}</td><td style="text-align:right"><b>${n(a.applications)}</b></td><td style="text-align:right"><b>${n(a.phone_views)}</b></td><td style="text-align:right">${n(a.observers)}</td>
+        <td style="text-align:right">${n(a.views)}</td><td style="text-align:right"><b>${n(a.applications)}</b></td><td style="text-align:right"><b>${n(a.phone_views)}</b></td><td style="text-align:right">${n(a.observers)}</td><td style="text-align:right"><button class="olx-koszt" onclick="olxKoszt('${a.id}')">${OLX_KOSZT[a.id] != null ? Number(OLX_KOSZT[a.id]).toLocaleString('pl-PL',{minimumFractionDigits:2}) + ' zł' : '+ wpisz'}</button></td><td style="text-align:right">${OLX_KOSZT[a.id] != null && a.applications ? '<b>' + (OLX_KOSZT[a.id] / a.applications).toFixed(2).replace('.', ',') + ' zł</b>' : '—'}</td>
         <td style="white-space:nowrap">${a.valid_to ? olxEsc(String(a.valid_to).slice(0,10).split('-').reverse().join('.')) : '—'}</td></tr>`; }).join('');
   }
   function olxRender() {

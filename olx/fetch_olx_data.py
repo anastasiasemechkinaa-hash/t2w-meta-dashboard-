@@ -41,3 +41,10 @@ for a in ads:
                 "views": st.get("advert_views"), "phone_views": st.get("phone_views"), "observers": st.get("users_observing", st.get("observers"))})
 json.dump({"updated": datetime.datetime.utcnow().isoformat() + "Z", "adverts": out}, open("olx_data.json", "w"), ensure_ascii=False, indent=1)
 print(f"OK: {len(out)} ogłoszeń")
+# historia dzienna (do porównań miesięcznych, np. Meta vs OLX)
+try: hist = json.load(open("olx_history.json"))
+except Exception: hist = {}
+dzien = datetime.datetime.utcnow().strftime("%Y-%m-%d")
+hist[dzien] = {str(a["id"]): {"t": a["title"], "s": a["status"], "v": a["views"], "a": a["applications"], "p": a["phone_views"], "o": a["observers"]}
+               for a in out if a["status"] in ("active", "limited", "moderated", "new", "unpaid") or a["applications"] or a["views"]}
+json.dump(hist, open("olx_history.json", "w"), ensure_ascii=False, indent=0)

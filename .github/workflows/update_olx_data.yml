@@ -32,6 +32,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add olx_data.json
-          git diff --cached --quiet || git commit -m "chore: update olx_data.json [skip ci]"
+          git add olx_data.json olx_history.json
+          git diff --cached --quiet || git commit -m "chore: update olx data [skip ci]"
           git push
