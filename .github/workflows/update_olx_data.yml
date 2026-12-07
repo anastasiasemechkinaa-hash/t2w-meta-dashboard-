@@ -1,0 +1,37 @@
+name: Update OLX Data
+
+on:
+  schedule:
+    - cron: '15 6 * * *'   # codziennie 6:15 UTC (7:15/8:15 Warszawa)
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch OLX (tylko odczyt)
+        env:
+          OLX_CLIENT_ID: ${{ secrets.OLX_CLIENT_ID }}
+          OLX_CLIENT_SECRET: ${{ secrets.OLX_CLIENT_SECRET }}
+          OLX_REFRESH_TOKEN: ${{ secrets.OLX_REFRESH_TOKEN }}
+        run: python olx/fetch_olx_data.py
+      - name: Zapisz nowy refresh token (OLX zmienia go przy odświeżeniu)
+        if: hashFiles('new_refresh_token.txt') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT_SECRETS }}
+        run: |
+          gh secret set OLX_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < new_refresh_token.txt
+          rm new_refresh_token.txt
+      - name: Commit & push olx_data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add olx_data.json
+          git diff --cached --quiet || git commit -m "chore: update olx_data.json [skip ci]"
+          git push

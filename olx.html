@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OLX – połączenie</title>
+<style>
+ body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f4f5f7;color:#1f2937;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
+ .box{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:28px;max-width:520px;width:100%}
+ h1{font-size:20px;margin:0 0 8px} p{font-size:14px;color:#4b5563;line-height:1.5}
+ code{display:block;background:#fff7ed;border:1px solid #f6c27a;border-radius:10px;padding:12px;font-size:15px;word-break:break-all;margin:12px 0}
+ button{background:linear-gradient(135deg,#F39200,#d26a00);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}
+ .err{color:#b91c1c}
+</style></head><body><div class="box" id="b"></div>
+<script>
+ const q=new URLSearchParams(location.search), code=q.get('code'), err=q.get('error'), b=document.getElementById('b');
+ if(code){ b.innerHTML=`<h1>OLX połączony</h1><p>Skopiuj ten kod i wklej go w Terminalu do skryptu <b>olx_token.py</b>. Kod działa tylko 10 minut i tylko raz.</p><code id="c">${code.replace(/</g,'&lt;')}</code><button onclick="navigator.clipboard.writeText(document.getElementById('c').textContent);this.textContent='Skopiowane'">Kopiuj kod</button>`; }
+ else { b.innerHTML=`<h1>OLX – połączenie</h1><p class="err">${err?('OLX zwrócił błąd: '+err.replace(/</g,'&lt;')):'Brak kodu w adresie. Otwórz link autoryzacji OLX jeszcze raz.'}</p>`; }
+</script></body></html>
