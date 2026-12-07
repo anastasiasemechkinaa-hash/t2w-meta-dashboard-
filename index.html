@@ -1061,7 +1061,7 @@
     </div>
     <select class="filter-select" id="filterStatus" onchange="filterTable()">
       <option value="">Wszystkie statusy</option>
-      <option value="ACTIVE">Aktywne</option>
+      <option value="ACTIVE" title="Włączone teraz albo działające w wybranym okresie">Aktywne (i działające w okresie)</option>
       <option value="PAUSED">Wstrzymane</option>
     </select>
     <select class="filter-select" id="filterCampaign" onchange="filterTable()">
@@ -1547,6 +1547,14 @@
       if (json.error) throw new Error(json.error.message);
 
       allData = json.data || [];
+      // Meta zwraca max 200 grup na stronę (w koncie jest ich więcej) – dociągamy kolejne strony, żeby żadna grupa nie znikała
+      let next = json.paging?.next, guard = 0;
+      while (next && guard++ < 10) {
+        const pj = await (await fetch(next)).json();
+        if (pj.error) break;
+        allData = allData.concat(pj.data || []);
+        next = pj.paging?.next;
+      }
       if (!document.getElementById('filterStatus').value) {
         document.getElementById('filterStatus').value = 'ACTIVE';
       }
@@ -1590,7 +1598,7 @@
         const pu = new Date(d0); pu.setDate(pu.getDate() - 1); const ps = new Date(pu); ps.setDate(ps.getDate() - len + 1);
         const f = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
         const tr = encodeURIComponent(`{"since":"${f(ps)}","until":"${f(pu)}"}`);
-        const pj = await (await fetch(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets?fields=insights.time_range(${tr}){spend,actions}&limit=200&access_token=${token}`)).json();
+        const pj = await fbAll(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets?fields=insights.time_range(${tr}){spend,actions}&limit=200&access_token=${token}`);
         prevCpa = {};
         (pj.data || []).forEach(d => { const i = d.insights?.data?.[0]; const l = getLeads(i); if (i && l > 0) prevCpa[d.id] = parseFloat(i.spend||0) / l; });
       } catch(e) { prevCpa = {}; }
@@ -1626,7 +1634,7 @@
     try {
       const url = `https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets`
         + `?fields=insights.date_preset(last_30d){spend,impressions,clicks,actions}&limit=200&access_token=${token}`;
-      const j = await (await fetch(url)).json();
+      const j = await fbAll(url);
       alert30 = {};
       (j.data || []).forEach(d => {
         const i = d.insights?.data?.[0];
@@ -1961,6 +1969,15 @@
     document.getElementById('cardCpm').textContent = cpm;
   }
 
+  // pobiera wszystkie strony odpowiedzi Graph API (Meta zwraca max 200 grup na stronę)
+  async function fbAll(url) {
+    const j = await (await fetch(url)).json();
+    let data = j.data || [], next = j.paging?.next, guard = 0;
+    while (!j.error && next && guard++ < 10) { const pj = await (await fetch(next)).json(); if (pj.error) break; data = data.concat(pj.data || []); next = pj.paging?.next; }
+    return Object.assign({}, j, { data });
+  }
+  function dzialalaWOkresie(d) { const i = d.insights?.data?.[0]; return !!i && (parseFloat(i.spend || 0) > 0 || parseInt(i.impressions || 0) > 0); }
+
   // ─── RENDER TABLE ───
   function renderTable(data) {
     const q = document.getElementById('searchInput').value.toLowerCase();
@@ -1971,7 +1988,9 @@
       const name = (d.name || '').toLowerCase();
       const camp = (d.campaign?.name || '').toLowerCase();
       if (q && !name.includes(q) && !camp.includes(q)) return false;
-      if (statusF && d.status !== statusF) return false;
+      // „Aktywne” = włączone teraz ALBO działające w wybranym okresie (wydatki/wyświetlenia), żeby przy analizie wczoraj/7 dni nie znikały grupy wyłączone dziś
+      if (statusF === 'ACTIVE' && d.status !== 'ACTIVE' && !dzialalaWOkresie(d)) return false;
+      if (statusF && statusF !== 'ACTIVE' && d.status !== statusF) return false;
       if (campF && d.campaign?.name !== campF) return false;
       if (onlyProblems && !['red','orange'].includes(getAlert(d).level)) return false;
       return true;
@@ -2424,7 +2443,7 @@
     if (info) info.textContent = 'Sprawdzam wydatki w okresie…';
     try {
       const tr = encodeURIComponent(`{"since":"${since}","until":"${until}"}`);
-      const j = await (await fetch(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets?fields=insights.time_range(${tr}){spend}&limit=200&access_token=${token}`)).json();
+      const j = await fbAll(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets?fields=insights.time_range(${tr}){spend}&limit=200&access_token=${token}`);
       const sp = {}; (j.data || []).forEach(d => { const v = parseFloat(d.insights?.data?.[0]?.spend || 0); if (v > 0) sp[d.id] = v; });
       let n = 0, tot = 0;
       document.querySelectorAll('.rep-adset-cb').forEach(cb => { const v = sp[cb.dataset.id] || 0; cb.checked = v > 0; if (v > 0) { n++; tot += v; } });
