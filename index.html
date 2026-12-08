@@ -1194,7 +1194,7 @@
           <th onclick="sortTable('clicks')">Kliknięcia ↕<span class="tip" data-tip="Ile razy ktoś kliknął w reklamę.">?</span></th>
           <th onclick="sortTable('cpc')">Koszt kliknięcia ↕<span class="tip" data-tip="Ile średnio płacimy za jedno kliknięcie w reklamę.">?</span></th>
           <th onclick="sortTable('leads')">Aplikacje · telefony ↕<span class="tip" data-tip="📋 wysłane formularze na stronie (Meta) · 📞 kliknięcia w przycisk Zadzwoń w reklamie.">?</span></th>
-          <th onclick="sortTable('cpa')">Koszt kandydata ↕<span class="tip" data-tip="Ile kosztuje jedna aplikacja: wydano ÷ aplikacje. Im mniej, tym lepiej.">?</span></th>
+          <th onclick="sortTable('cpa')">Koszt kandydata ↕<span class="tip" data-tip="Ile kosztuje jeden kandydat: wydano ÷ (aplikacje + telefony). Im mniej, tym lepiej.">?</span></th>
           <th onclick="sortTable('ga_open')">Otworzyli formularz* ↕<span class="tip" data-tip="Google Analytics w wybranym okresie, ze WSZYSTKICH źródeł (Meta, Google, wejścia bezpośrednie), dlatego więcej niż aplikacji z reklamy. Przybliżone: GA nie widzi osób bez zgody na cookies.">?</span></th>
           <th>Kierowanie<span class="tip" data-tip="Na jaki obszar jest ustawiona reklama w Meta: kraj, województwo albo miasto z promieniem.">?</span></th>
           <th>Kraje*<span class="tip" data-tip="Skąd są osoby, które otworzyły formularz (Google Analytics, przybliżone).">?</span></th>
@@ -1348,7 +1348,7 @@
   </div>
   <div class="olx-tags" id="olxTags"></div>
   <div class="table-wrap"><table class="olx-table">
-    <thead><tr><th>Ogłoszenie</th><th>Status</th><th style="text-align:right">Wyświetlenia</th><th style="text-align:right">Aplikacje<span class="tip" data-tip="Ile osób napisało / wysłało CV przez OLX (rozmowy przy ogłoszeniu).">?</span></th><th style="text-align:right">Telefon</th><th style="text-align:right">Zapisali<span class="tip" data-tip="Ile osób dodało ogłoszenie do obserwowanych (serduszko w OLX).">?</span></th><th style="text-align:right">Koszt ogłoszenia<span class="tip" data-tip="Ile zapłaciliśmy za to ogłoszenie w OLX. Kliknij, żeby wpisać (OLX nie podaje tego w API).">?</span></th><th style="text-align:right">Koszt kandydata<span class="tip" data-tip="Koszt ogłoszenia ÷ aplikacje.">?</span></th><th>Ważne do</th></tr></thead>
+    <thead><tr><th>Ogłoszenie</th><th>Status</th><th style="text-align:right">Wyświetlenia</th><th style="text-align:right">Aplikacje<span class="tip" data-tip="Ile osób napisało / wysłało CV przez OLX (rozmowy przy ogłoszeniu).">?</span></th><th style="text-align:right">Telefon</th><th style="text-align:right">Zapisali<span class="tip" data-tip="Ile osób dodało ogłoszenie do obserwowanych (serduszko w OLX).">?</span></th><th style="text-align:right">Koszt ogłoszenia<span class="tip" data-tip="Ile zapłaciliśmy za to ogłoszenie w OLX. Kliknij, żeby wpisać (OLX nie podaje tego w API).">?</span></th><th style="text-align:right">Koszt kandydata<span class="tip" data-tip="Koszt ogłoszenia ÷ (aplikacje + telefon).">?</span></th><th>Ważne do</th></tr></thead>
     <tbody id="olxApiBody"><tr><td colspan="9" class="olx-empty">Ładowanie…</td></tr></tbody>
   </table></div>
 </div>
@@ -1576,7 +1576,7 @@
     body.innerHTML = rows.map(a => { const st = OLX_ST[a.status] || ['off', a.status || '—'], u = olxUrl(a.url);
       return `<tr><td>${u ? `<a href="${olxEsc(u)}" target="_blank" rel="noopener">${olxEsc(a.title)} ↗</a>` : olxEsc(a.title)}${OLX_NAZWA[a.id] ? `<span class="olx-sub" style="color:#F39200;font-weight:600;cursor:pointer" title="Kliknij, aby zmienić" onclick="olxNazwa('${a.id}')">${olxEsc(OLX_NAZWA[a.id])}</span>` : olxCyr(a.title) ? `<button class="olx-koszt" style="display:block;margin:4px 0 2px" onclick="olxNazwa('${a.id}')">+ kod / nazwa PL</button>` : ''}${a.created_at ? `<span class="olx-sub">od ${olxEsc(String(a.created_at).slice(0,10).split('-').reverse().join('.'))}</span>` : ''}</td>
         <td><span class="olx-st ${st[0]}">${olxEsc(st[1])}</span></td>
-        <td style="text-align:right">${n(a.views)}</td><td style="text-align:right"><b>${n(a.applications)}</b></td><td style="text-align:right"><b>${n(a.phone_views)}</b></td><td style="text-align:right">${n(a.observers)}</td><td style="text-align:right"><button class="olx-koszt" onclick="olxKoszt('${a.id}')">${OLX_KOSZT[a.id] != null ? Number(OLX_KOSZT[a.id]).toLocaleString('pl-PL',{minimumFractionDigits:2}) + ' zł' : '+ wpisz'}</button></td><td style="text-align:right">${OLX_KOSZT[a.id] != null && a.applications ? '<b>' + (OLX_KOSZT[a.id] / a.applications).toFixed(2).replace('.', ',') + ' zł</b>' : '—'}</td>
+        <td style="text-align:right">${n(a.views)}</td><td style="text-align:right"><b>${n(a.applications)}</b></td><td style="text-align:right"><b>${n(a.phone_views)}</b></td><td style="text-align:right">${n(a.observers)}</td><td style="text-align:right"><button class="olx-koszt" onclick="olxKoszt('${a.id}')">${OLX_KOSZT[a.id] != null ? Number(OLX_KOSZT[a.id]).toLocaleString('pl-PL',{minimumFractionDigits:2}) + ' zł' : '+ wpisz'}</button></td><td style="text-align:right">${OLX_KOSZT[a.id] != null && ((a.applications||0) + (a.phone_views||0)) ? '<b>' + (OLX_KOSZT[a.id] / ((a.applications||0) + (a.phone_views||0))).toFixed(2).replace('.', ',') + ' zł</b>' : '—'}</td>
         <td style="white-space:nowrap">${a.valid_to ? olxEsc(String(a.valid_to).slice(0,10).split('-').reverse().join('.')) : '—'}</td></tr>`; }).join('');
   }
   function olxRender() {
@@ -1755,7 +1755,7 @@
         const tr = encodeURIComponent(`{"since":"${f(ps)}","until":"${f(pu)}"}`);
         const pj = await fbAll(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/adsets?fields=insights.time_range(${tr}){spend,actions}&limit=200&access_token=${token}`);
         prevCpa = {};
-        (pj.data || []).forEach(d => { const i = d.insights?.data?.[0]; const l = getLeads(i); if (i && l > 0) prevCpa[d.id] = parseFloat(i.spend||0) / l; });
+        (pj.data || []).forEach(d => { const i = d.insights?.data?.[0]; const l = getCands(i); if (i && l > 0) prevCpa[d.id] = parseFloat(i.spend||0) / l; });
       } catch(e) { prevCpa = {}; }
     })();
     await Promise.all([staticP, prevP]);
@@ -1766,7 +1766,7 @@
       const j = await (await fetch(`https://graph.facebook.com/v25.0/${AD_ACCOUNT_ID}/ads?fields=name,adset_id,effective_status,created_time,insights.date_preset(last_30d){spend,actions}&limit=500&access_token=${token}`)).json();
       adStats = {};
       (j.data || []).forEach(a => { const i = a.insights?.data?.[0];
-        (adStats[a.adset_id] = adStats[a.adset_id] || []).push({ name: a.name, status: a.effective_status, created: +new Date(a.created_time), spend: i ? parseFloat(i.spend||0) : 0, leads: getLeads(i) }); });
+        (adStats[a.adset_id] = adStats[a.adset_id] || []).push({ name: a.name, status: a.effective_status, created: +new Date(a.created_time), spend: i ? parseFloat(i.spend||0) : 0, leads: getCands(i) }); });
     } catch(e) { adStats = {}; }
   }
   // Dwie (lub więcej) aktywne reklamy w grupie: jedna wyraźnie słabsza od drugiej
@@ -1794,7 +1794,7 @@
       (j.data || []).forEach(d => {
         const i = d.insights?.data?.[0];
         alert30[d.id] = { spend: i ? parseFloat(i.spend||0) : 0, impr: i ? parseInt(i.impressions||0) : 0,
-                          clicks: i ? parseInt(i.clicks||0) : 0, leads: getLeads(i) };
+                          clicks: i ? parseInt(i.clicks||0) : 0, leads: getCands(i) };
       });
     } catch(e) { console.warn('alert30', e); }
     try { ASSIGN = (await (await fetch(`${FB_URL}/comments/_assign.json`)).json()) || {}; } catch(e) { ASSIGN = {}; }
@@ -1922,7 +1922,7 @@
         const tr = encodeURIComponent(`{"since":"${f(new Date(t))}","until":"${f(new Date())}"}`);
         const j = await (await fetch(`https://graph.facebook.com/v25.0/${d.id}/insights?fields=spend,impressions,clicks,actions&time_range=${tr}&access_token=${token}`)).json();
         const i = j.data?.[0];
-        sinceFix[d.id] = { from: t, spend: i ? parseFloat(i.spend||0) : 0, impr: i ? parseInt(i.impressions||0) : 0, clicks: i ? parseInt(i.clicks||0) : 0, leads: getLeads(i) };
+        sinceFix[d.id] = { from: t, spend: i ? parseFloat(i.spend||0) : 0, impr: i ? parseInt(i.impressions||0) : 0, clicks: i ? parseInt(i.clicks||0) : 0, leads: getCands(i) };
       } catch(e) {}
     }));
   }
@@ -2266,7 +2266,7 @@
           <td class="num">${clicks>0?clicks.toLocaleString('pl'):'—'}</td>
           <td class="num">${cpc}</td>
           <td>${appsCell(leads, calls)}</td>
-          <td class="num">${leads>0?(spend/leads).toFixed(2)+' zł'+trendCell(d.id, spend/leads):'—'}</td>
+          <td class="num">${(leads+calls)>0?(spend/(leads+calls)).toFixed(2)+' zł'+trendCell(d.id, spend/(leads+calls)):'—'}</td>
           <td style="text-align:center">${gaOpenCell(d)}</td>
           <td class="wrap" style="font-size:11px;color:#374151;min-width:130px">${geoCell(d)}</td>
           <td class="wrap" style="font-size:11px;color:#555;min-width:120px">${gaCountries(d)}</td>
@@ -2290,6 +2290,7 @@
       .reduce((sum, a) => sum + parseInt(a.value || 0), 0);
   }
 
+  function getCands(ins) { return getLeads(ins) + getAction(ins, ['click_to_call_native_call_placed']); }
   function getLeads(ins) {
     if (!ins?.actions) return 0;
     return ins.actions
@@ -2319,7 +2320,7 @@
     if (key === 'daily_budget') return d.daily_budget ? parseInt(d.daily_budget) : 0;
     if (key === 'leads') return getLeads(d.insights?.data?.[0]);
     if (key === 'calls') return getAction(d.insights?.data?.[0], ['click_to_call_native_call_placed']);
-    if (key === 'cpa') { const l = getLeads(ins); return l>0 ? parseFloat(ins.spend||0)/l : 99999; }
+    if (key === 'cpa') { const l = getCands(ins); return l>0 ? parseFloat(ins.spend||0)/l : 99999; }
     if (key === 'ga_open') { const g = gaFor(d); return g ? g.opened : 0; }
     if (key === 'alert') return ({red:0, orange:1, green:2, none:3})[getAlert(d).level];
     if (key === 'created_time') return new Date(d.start_time || d.created_time || 0).getTime();
@@ -2821,7 +2822,7 @@
         const calls = getAct(ins, ['click_to_call_native_call_placed']);
         const react = getReactions(ins);
         const comments = getComments(ins);
-        const cpaLead = leads>0 ? (spend/leads).toFixed(2).replace('.',',') : '—';
+        const cpaLead = (leads+calls)>0 ? (spend/(leads+calls)).toFixed(2).replace('.',',') : '—';
         const freqWarn = parseFloat(freq)>5 ? 'color:#dc2626;font-weight:700' : '';
         const statusBadge = d.status==='ACTIVE'
           ? '<span class="st-active">AKT</span>'
@@ -4388,7 +4389,7 @@ function switchTab(name,btn){
     { sel: '#olxTags', t: 'Filtry', x: 'Domyślnie widać tylko aktywne ogłoszenia (także nowe, które OLX jeszcze sprawdza). Kliknij „Zakończone”, „Usunięte” albo „Wszystkie”, żeby zobaczyć wcześniejsze. Liczba obok = ile ogłoszeń jest w danym filtrze.' },
     { sel: '#olxPanel .olx-table thead', t: 'Kolumny', x: '<b>Wyświetlenia</b> – ile razy ktoś otworzył ogłoszenie. <b>Aplikacje</b> – ile osób napisało albo wysłało CV przez OLX. <b>Telefon</b> – ile osób kliknęło „pokaż numer”. <b>Zapisali</b> – ile osób dodało ogłoszenie do obserwowanych (serduszko).' },
     { sel: '#olxPanel .olx-table thead th:nth-last-child(3)', t: 'Koszt ogłoszenia', x: 'OLX nie podaje ceny w danych, więc koszt wpisujemy ręcznie: kliknij „+ wpisz” w wierszu ogłoszenia i podaj kwotę (np. 279,90).' },
-    { sel: '#olxPanel .olx-table thead th:nth-last-child(2)', t: 'Koszt kandydata', x: 'Liczy się sam: koszt ogłoszenia ÷ aplikacje. Dzięki temu można porównać OLX z Meta Ads – po miesiącu robimy automatyczne porównanie dla ofert, które są w obu kanałach (np. 939 i 1149).' },
+    { sel: '#olxPanel .olx-table thead th:nth-last-child(2)', t: 'Koszt kandydata', x: 'Liczy się sam: koszt ogłoszenia ÷ (aplikacje + telefony). Dzięki temu można porównać OLX z Meta Ads – po miesiącu robimy automatyczne porównanie dla ofert, które są w obu kanałach (np. 939 i 1149).' },
   ];
   let TOUR = TOUR_META, tourKey = 'tourDone_v1';
   let tourI = 0;
