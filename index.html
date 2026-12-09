@@ -3430,17 +3430,60 @@ function switchTab(name,btn){
   }
 
   // Status Google liczony z wydatków (GA4 nie podaje, czy kampania jest włączona w Google Ads)
+  // + ręczne oznaczenie „Wyłączona od” zapisywane w Firebase (comments/_google_off)
+  let G_OFF = {};
+  const gOffKey = n => n.replace(/[^A-Za-z0-9]/g, '_');
+  async function loadGoogleOff() {
+    try { G_OFF = (await (await fetch(`${FB_URL}/comments/_google_off.json`)).json()) || {}; } catch(e) { G_OFF = {}; }
+  }
+  async function gSetOff(ev, name) {
+    ev.stopPropagation();
+    const cur = G_OFF[gOffKey(name)];
+    if (cur && cur.date) {
+      if (!confirm(`Kampania „${name}” oznaczona jako wyłączona od ${cur.date.split('-').reverse().join('.')}.\n\nUsunąć oznaczenie (kampania znowu włączona)?`)) return;
+      delete G_OFF[gOffKey(name)];
+      try { await fetch(`${FB_URL}/comments/_google_off/${gOffKey(name)}.json`, { method: 'DELETE' }); } catch(e) {}
+    } else {
+      const t = new Date(), today = `${String(t.getDate()).padStart(2,'0')}.${String(t.getMonth()+1).padStart(2,'0')}.${t.getFullYear()}`;
+      const v = prompt(`Od kiedy kampania „${name}” jest wyłączona w Google Ads? (DD.MM.RRRR)`, today);
+      if (!v) return;
+      const m = v.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      if (!m) { alert('Podaj datę w formacie DD.MM.RRRR'); return; }
+      const iso = `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+      const rec = { date: iso, name, ts: Date.now() };
+      G_OFF[gOffKey(name)] = rec;
+      try { await fetch(`${FB_URL}/comments/_google_off/${gOffKey(name)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) }); } catch(e) {}
+    }
+    renderGoogleJSON(gLastRows || []);
+  }
   function gStatusCell(name) {
     const days = (gJsonData?.daily || []).filter(d => d.name === name && d.cost > 0).map(d => d.date).sort();
     const all = (gJsonData?.daily || []).map(d => d.date).sort();
-    if (!days.length || !all.length) return '<span class="st-paused">BRAK WYDATKÓW</span>';
-    const last = days[days.length-1], newest = all[all.length-1];
     const fmt = x => x.slice(8,10) + '.' + x.slice(5,7);
-    return last === newest
-      ? `<span class="st-active" title="Ostatni dzień w danych: ${fmt(newest)}">WYDAJE</span><div style="font-size:10px;color:#9aa3ad;font-weight:500">ost. wydatek ${fmt(last)}</div>`
-      : `<span class="st-paused">STOI</span><div style="font-size:10px;color:#9aa3ad;font-weight:500">ost. wydatek ${fmt(last)}</div>`;
+    const fmtY = x => x.slice(8,10) + '.' + x.slice(5,7) + '.' + x.slice(0,4);
+    const small = t => `<div style="font-size:10px;color:#9aa3ad;font-weight:500">${t}</div>`;
+    const btn = (label, tip) => `<button onclick="gSetOff(event, ${JSON.stringify(name).replace(/"/g,'&quot;')})" title="${tip}" style="margin-top:3px;font-size:10px;font-weight:600;background:none;border:1px solid #d1d5db;border-radius:6px;padding:1px 6px;color:#6b7280;cursor:pointer">${label}</button>`;
+    const off = G_OFF[gOffKey(name)];
+    const last = days[days.length-1];
+    if (off && off.date) {
+      return `<span style="background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px">WYŁĄCZONA</span>`
+        + `<div style="font-size:11px;color:#b91c1c;font-weight:700;margin-top:2px">od ${fmtY(off.date)}</div>`
+        + (last ? small(`ost. wydatek ${fmt(last)}`) : '')
+        + btn('↺ włączona', 'Kliknij, jeśli kampania znowu działa — usuwa oznaczenie');
+    }
+    if (!days.length || !all.length) return '<span class="st-paused">BRAK WYDATKÓW</span>' + btn('Oznacz wyłączoną', 'Wpisz datę wyłączenia kampanii w Google Ads');
+    const newest = all[all.length-1];
+    if (last === newest)
+      return `<span class="st-active" title="Ostatni dzień w danych: ${fmt(newest)}">WYDAJE</span>${small(`ost. wydatek ${fmt(last)}`)}`
+        + btn('Oznacz wyłączoną', 'GA4 nie wie, czy kampania jest wyłączona — wpisz datę wyłączenia');
+    const d = new Date(last + 'T12:00:00'); d.setDate(d.getDate() + 1);
+    const since = d.toISOString().slice(0,10);
+    return `<span class="st-paused">STOI</span><div style="font-size:11px;color:#6b7280;font-weight:700;margin-top:2px">od ${fmtY(since)}</div>${small(`ost. wydatek ${fmt(last)}`)}`
+      + btn('Oznacz wyłączoną', 'Wpisz datę wyłączenia kampanii w Google Ads');
   }
+  let gLastRows = null;
   function renderGoogleJSON(rows) {
+    gLastRows = rows;
     document.getElementById('gTabBody').innerHTML = '';
     document.getElementById('gTabEmpty').style.display = rows.length === 0 ? 'block' : 'none';
     document.getElementById('gTabTable').style.display = rows.length === 0 ? 'none' : 'table';
@@ -3529,6 +3572,7 @@ function switchTab(name,btn){
       if (!res.ok) return;
       const json = await res.json();
       gJsonData = json;
+      await loadGoogleOff();
       document.getElementById('gConnectBar').style.display = 'none';
       document.getElementById('gDateRow').style.display = 'flex';
       document.getElementById('gControlsLabel').textContent = `🔵 Dane z Google Analytics 4 · Aktualizacja: ${new Date(json.updated).toLocaleString('pl')}`;
