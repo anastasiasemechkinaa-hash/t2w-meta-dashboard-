@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-10T09:23:30.554144Z",
+ "updated": "2026-12-10T12:38:03.515431Z",
  "adverts": [
   {
    "applications": 0,
    "id": 1117341494,
    "title": "Работник на сбор шампиньонов",
-   "status": "active",
+   "status": "moderated",
    "url": "https://www.olx.pl/oferta/praca/-CID4-ID1dCfz0.html",
    "created_at": "2026-12-07 15:19:05",
    "valid_to": "2027-01-06 15:19:34",
-   "views": 27,
+   "views": 29,
    "phone_views": 0,
    "observers": 0
   },
@@ -33,7 +33,7 @@
    "url": "https://www.olx.pl/oferta/praca/sorter-box-collector-service-man-CID4-ID1dBUlp.html",
    "created_at": "2026-12-07 09:30:03",
    "valid_to": "2027-01-06 09:30:26",
-   "views": 69,
+   "views": 70,
    "phone_views": 1,
    "observers": 1
   },
