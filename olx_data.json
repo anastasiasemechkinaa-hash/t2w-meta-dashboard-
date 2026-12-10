@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T12:38:03.515431Z",
+ "updated": "2026-12-10T22:39:56.373956Z",
  "adverts": [
   {
    "applications": 0,
@@ -9,7 +9,7 @@
    "url": "https://www.olx.pl/oferta/praca/-CID4-ID1dCfz0.html",
    "created_at": "2026-12-07 15:19:05",
    "valid_to": "2027-01-06 15:19:34",
-   "views": 29,
+   "views": 31,
    "phone_views": 0,
    "observers": 0
   },
@@ -21,7 +21,7 @@
    "url": "https://www.olx.pl/oferta/praca/33-CID4-ID1dBZh5.html",
    "created_at": "2026-12-07 11:21:16",
    "valid_to": "2027-01-06 11:21:39",
-   "views": 37,
+   "views": 38,
    "phone_views": 2,
    "observers": 1
   },
@@ -33,7 +33,7 @@
    "url": "https://www.olx.pl/oferta/praca/sorter-box-collector-service-man-CID4-ID1dBUlp.html",
    "created_at": "2026-12-07 09:30:03",
    "valid_to": "2027-01-06 09:30:26",
-   "views": 70,
+   "views": 79,
    "phone_views": 1,
    "observers": 1
   },
