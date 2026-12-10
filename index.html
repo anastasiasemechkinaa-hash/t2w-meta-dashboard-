@@ -71,6 +71,17 @@
     .daily-who { color:#9aa3ad; font-size:11px; }
     .daily-info { margin-top:6px; color:#6b7280; font-size:12px; }
     @media (max-width:760px) { .daily-it { flex-direction:column; } }
+    /* Panel „Sprawy i historia zmian” (🕐) */
+    #histBody { flex:1; overflow-y:auto; padding:16px; background:#fff; }
+    .hx-section-title { font-size:13px; font-weight:800; color:#2C2C2B; margin:4px 0 8px; padding-bottom:4px; border-bottom:2px solid #f0ede8; }
+    .hx-empty { color:#bbb; font-size:12px; text-align:center; padding:16px; }
+    .hx-hint { color:#9aa3ad; font-size:11px; margin:6px 0 2px; line-height:1.5; }
+    .hx-open { background:#fff8ee; border:1px solid #f3e4cf; border-left:3px solid #F5A000; border-radius:8px; padding:8px 10px; margin-bottom:6px; font-size:12px; color:#444; line-height:1.5; }
+    .hx-open.k { border-left-color:#2C2C2B; background:#f6f6f5; }
+    .hx-hist { display:flex; flex-direction:column; gap:2px; padding:8px 10px; border-radius:7px; background:#faf8f5; margin-bottom:6px; }
+    .hx-hist-time { font-size:10px; color:#999; }
+    .hx-hist-text { font-size:12px; color:#333; line-height:1.4; }
+    .hx-hist-who { font-size:11px; color:#888; font-weight:600; }
     .daily-tog { cursor:pointer; user-select:none; margin-bottom:0 !important; display:flex; align-items:center; gap:6px; }
     .daily-tri { display:inline-block; transition:transform .15s; }
     #dailyBox .daily-t { display:none; margin-top:6px; }
@@ -997,6 +1008,10 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
       <span class="bell-badge" id="bellBadge" style="display:none">0</span>
     </button>
+    <button class="bell-btn icon-btn" id="histBtn" onclick="toggleHist()" title="Sprawy i historia zmian">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span class="bell-badge" id="histBadge" style="display:none">0</span>
+    </button>
     <button class="bell-btn" id="pushBtn" onclick="enablePush()" title="Włącz powiadomienia push" style="font-size:16px;display:none">🔕</button>
     <button class="bell-btn" id="profileBtn" onclick="changeProfile()" title="Zmień awatar / imię" style="font-size:18px">🦊</button>
     <div class="status-dot" id="statusDot"></div>
@@ -1244,6 +1259,21 @@
       onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendGlobalMessage()}"
       oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
     <button class="gchat-send" onclick="sendGlobalMessage()">Wyślij</button>
+  </div>
+</div>
+
+<!-- SPRAWY I HISTORIA ZMIAN PANEL (🕐) -->
+<div class="gchat-overlay" id="histOverlay" onclick="toggleHist()"></div>
+<div class="gchat-panel" id="histPanel">
+  <div class="gchat-header">
+    <div class="gchat-header-title">
+      <h3>Sprawy i historia zmian</h3>
+      <p>Co trzeba zrobić i co już zrobiono</p>
+    </div>
+    <button class="gchat-close" onclick="toggleHist()">✕</button>
+  </div>
+  <div id="histBody">
+    <div style="text-align:center;padding:40px;color:#bbb;font-size:13px">Ładowanie...</div>
   </div>
 </div>
 
@@ -1878,6 +1908,7 @@
     if (open) box.classList.add('open');
     box.classList.toggle('ok', nSpraw === 0);
     box.style.display = 'block';
+    if (typeof updateHistBadge === 'function') updateHistBadge();
   }
   async function closeDailyItem(k) {
     if (!myNick) { initNickModal(); return; }
@@ -1887,11 +1918,12 @@
     try {
       await fetch(`${FB_URL}/comments/_decided/${dk}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) });
       DECIDED[dk] = rec;
+      addHistory(`✓ Naprawione / nieaktualne: ${x.kampania ? x.kampania + ' → ' : ''}${x.grupa} — ${x.tekst}`, 'zrobione');
       const txt = '✅ Naprawione / nieaktualne (przegląd 9:00): ' + x.tekst;
       await fetch(`${FB_URL}/comments/${x.adset_id}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nick: myNick, emoji: myEmoji, text: txt, ts: Date.now(), adsetName: x.grupa }) });
       sendEmailNotification((x.kampania ? x.kampania + ' → ' : '') + x.grupa, txt, myNick, myEmoji);
-      renderDaily(); if (typeof allData !== 'undefined' && allData) renderTable(allData);
+      renderDaily(); updateHistBadge(); if (histOpen) loadHist(); if (typeof allData !== 'undefined' && allData) renderTable(allData);
     } catch(e) { alert('Nie udało się zapisać'); }
   }
   function getAlert(d) {
@@ -2017,7 +2049,7 @@
       <div class="al-pop-t">${a.text}</div>
       <div class="al-pop-b">
         ${a.who==='A' ? `<button class="al-yes" onclick="decideAlert('${id}', 'done')">✓ Zrobione</button>` :
-        `<button class="al-yes" onclick="decideAlert('${id}', 'yes')">✓ Zatwierdzam</button>
+        `<button class="al-yes" onclick="approveDecision('${id}')">✓ Zatwierdzam decyzję</button>
         <button class="al-no" onclick="decideAlert('${id}', 'no')">✕ Nie</button>`}
       </div>
       <div class="al-pop-other"><button onclick="document.getElementById('alOther').style.display='block';this.style.display='none'">💬 Rozwiązane inaczej…</button>
@@ -2047,7 +2079,10 @@
       const rec = { s: kind, note, nick: myNick, ts: Date.now() };
       await fetch(`${FB_URL}/comments/_decided/${dk}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) });
       DECIDED[dk] = rec;
+      const hHead = { done: '✓ Zrobione', no: '✕ Nie zgodził się', other: '💬 Rozwiązane inaczej', yes: '✅ Zatwierdzone' }[kind] || 'Zmiana';
+      addHistory(`${hHead}: ${a.title}${note ? ' — ' + note : (a.text ? ' — ' + a.text : '')}`, kind);
       if (typeof renderDaily === 'function') renderDaily();
+      updateHistBadge(); if (histOpen) loadHist();
       sendEmailNotification(d.name, txt, myNick, myEmoji);
       const p = document.getElementById('alPop');
       if (p) p.querySelector('.al-pop-b').innerHTML = `<div class="al-done">${DEC_TXT[kind]} – dziękuję</div>`;
@@ -2090,10 +2125,79 @@
       const txt = `↪ Przekazano do: ${WHO[who].name} — ${a.title}. ${a.text}`;
       await fetch(`${FB_URL}/comments/${d.id.replace(/\W/g,'_')}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nick: myNick, emoji: myEmoji, text: txt, ts: Date.now(), adsetName: d.name }) });
-      sendEmailNotification(d.name, txt, myNick, myEmoji);
-      closeAlert(); renderTable(allData);
+      await addHistory(`↪ ${myNick} przekazał do ${WHO[who].name}: ${a.title}`, 'przekaz');
+      sendEmailNotification(d.name, txt, myNick, myEmoji, who === 'K' ? 'both' : 'anastasiia');
+      closeAlert(); renderTable(allData); updateHistBadge(); if (histOpen) loadHist();
     } catch(e) { alert('Nie udało się przekazać'); }
   }
+
+  // ─── HISTORIA ZMIAN (węzeł comments/_history) + dwustopniowa decyzja ───
+  var histOpen = false;
+  async function addHistory(tekst, kind) {
+    try {
+      await fetch(`${FB_URL}/comments/_history.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ts: Date.now(), kto: myNick || 'Dashboard', emoji: myEmoji || '•', tekst, kind }) });
+    } catch(e) {}
+  }
+  function toggleHist() {
+    histOpen = !histOpen;
+    document.getElementById('histPanel').classList.toggle('visible', histOpen);
+    document.getElementById('histOverlay').classList.toggle('visible', histOpen);
+    if (histOpen) loadHist();
+  }
+  async function loadHist() {
+    const body = document.getElementById('histBody');
+    try {
+      const h = (await (await fetch(`${FB_URL}/comments/_history.json`)).json()) || {};
+      renderHist(Object.values(h).sort((a, b) => b.ts - a.ts));
+    } catch(e) { body.innerHTML = '<div class="hx-empty">Błąd ładowania historii</div>'; }
+  }
+  function renderHist(list) {
+    const body = document.getElementById('histBody');
+    const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
+    const open = (typeof dailyItems === 'function') ? dailyItems() : [];
+    let html = '';
+    html += `<div class="hx-section-title">📋 Otwarte sprawy (${open.length})</div>`;
+    if (!open.length) {
+      html += '<div class="hx-empty">Brak otwartych spraw z przeglądu.</div>';
+    } else {
+      html += open.map(x => `<div class="hx-open ${x.who === 'K' ? 'k' : 'a'}"><b>${esc(x.kampania || x.grupa)}</b> – ${esc(x.tekst)} <span class="daily-who">→ ${x.who === 'K' ? 'Kuba' : 'Anastasiia'}</span></div>`).join('');
+      html += '<div class="hx-hint">Decyzje i „Zrobione” klikasz przy grupie (kolumna „Co zrobić?”) albo w pudełku „Przegląd”.</div>';
+    }
+    html += '<div class="hx-section-title" style="margin-top:16px">🕐 Historia zmian</div>';
+    if (!list.length) {
+      html += '<div class="hx-empty">Brak zapisów. Pojawią się po pierwszej decyzji / „Zrobione”.</div>';
+    } else {
+      html += list.map(h => `<div class="hx-hist">
+        <div class="hx-hist-time">${new Date(h.ts).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+        <div class="hx-hist-text">${esc(h.tekst)}</div>
+        <div class="hx-hist-who">${h.emoji || '•'} ${esc(h.kto || '?')}</div>
+      </div>`).join('');
+    }
+    body.innerHTML = html;
+  }
+  function updateHistBadge() {
+    const b = document.getElementById('histBadge'); if (!b) return;
+    const n = (typeof dailyItems === 'function') ? dailyItems().length : 0;
+    if (n > 0) { b.textContent = n > 9 ? '9+' : n; b.style.display = 'block'; } else b.style.display = 'none';
+  }
+  // Dwustopniowa decyzja: Kuba zatwierdza → wykonanie przechodzi do Anastasii (ona klika „Zrobione”).
+  async function approveDecision(id) {
+    if (!myNick) { closeAlert(); initNickModal(); return; }
+    const { d, a } = ALERTS[id];
+    const key = d.id + '_' + a.r;
+    try {
+      await fetch(`${FB_URL}/comments/_assign/${key}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify('A') });
+      ASSIGN[key] = 'A';
+      await addHistory(`✅ ${myNick} podjął decyzję: ${a.title} — ${a.text}`, 'decyzja');
+      const txt = `✅ ${myNick} zatwierdził decyzję: ${a.title} — ${a.text}\n→ do wykonania: Anastasiia`;
+      sendEmailNotification(d.name, txt, myNick, myEmoji, 'both');
+      const p = document.getElementById('alPop');
+      if (p) { const b = p.querySelector('.al-pop-b'); if (b) b.innerHTML = '<div class="al-done">✓ Zatwierdzone – teraz do wykonania przez Anastasię</div>'; }
+      setTimeout(() => { closeAlert(); if (typeof allData !== 'undefined' && allData) renderTable(allData); updateHistBadge(); if (histOpen) loadHist(); }, 1400);
+    } catch(e) { alert('Nie udało się zapisać decyzji'); }
+  }
+
   function appsCell(leads, calls, bold) {
     const w = bold ? 'font-weight:700' : '';
     return `<span class="apps"><span title="Aplikacje (formularze)" style="${w};color:${leads?'#1d4ed8':'#b0b7c0'}">📋 ${leads||0}</span><span title="Telefony z reklamy" style="${w};color:${calls?'#15803d':'#b0b7c0'}">📞 ${calls||0}</span></span>`;
