@@ -1922,7 +1922,7 @@
       const txt = '✅ Naprawione / nieaktualne (przegląd 9:00): ' + x.tekst;
       await fetch(`${FB_URL}/comments/${x.adset_id}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nick: myNick, emoji: myEmoji, text: txt, ts: Date.now(), adsetName: x.grupa }) });
-      sendEmailNotification((x.kampania ? x.kampania + ' → ' : '') + x.grupa, txt, myNick, myEmoji);
+      sendEmailNotification((x.kampania ? x.kampania + ' → ' : '') + x.grupa, txt, myNick, myEmoji, x.who === 'K' ? 'both' : 'anastasiia');
       renderDaily(); updateHistBadge(); if (histOpen) loadHist(); if (typeof allData !== 'undefined' && allData) renderTable(allData);
     } catch(e) { alert('Nie udało się zapisać'); }
   }
@@ -2083,7 +2083,7 @@
       addHistory(`${hHead}: ${a.title}${note ? ' — ' + note : (a.text ? ' — ' + a.text : '')}`, kind);
       if (typeof renderDaily === 'function') renderDaily();
       updateHistBadge(); if (histOpen) loadHist();
-      sendEmailNotification(d.name, txt, myNick, myEmoji);
+      sendEmailNotification(d.name, txt, myNick, myEmoji, a.who === 'K' ? 'both' : 'anastasiia');
       const p = document.getElementById('alPop');
       if (p) p.querySelector('.al-pop-b').innerHTML = `<div class="al-done">${DEC_TXT[kind]} – dziękuję</div>`;
       setTimeout(() => { closeAlert(); renderTable(allData); buildColTags(); }, 1200);
@@ -2091,6 +2091,7 @@
   }
   // Wysyła maila o NOWYM alercie (czerwony/pomarańczowy) – tylko raz; kto pierwszy otworzy dashboard, ten „wyzwala” wysyłkę.
   async function notifyNewAlerts() {
+    const wd = new Date().getDay(); if (wd === 0 || wd === 6) return; // w weekend bez maili – alert pójdzie w poniedziałek
     let sent = {}; try { sent = (await (await fetch(`${FB_URL}/comments/_notified.json`)).json()) || {}; } catch(e) { return; }
     for (const d of (allData || [])) {
       const a = getAlert(d);
@@ -2191,7 +2192,7 @@
       ASSIGN[key] = 'A';
       await addHistory(`✅ ${myNick} podjął decyzję: ${a.title} — ${a.text}`, 'decyzja');
       const txt = `✅ ${myNick} zatwierdził decyzję: ${a.title} — ${a.text}\n→ do wykonania: Anastasiia`;
-      sendEmailNotification(d.name, txt, myNick, myEmoji, 'both');
+      sendEmailNotification(d.name, txt, myNick, myEmoji, 'anastasiia'); // Kuba sam kliknął – nie dostaje maila o własnej decyzji
       const p = document.getElementById('alPop');
       if (p) { const b = p.querySelector('.al-pop-b'); if (b) b.innerHTML = '<div class="al-done">✓ Zatwierdzone – teraz do wykonania przez Anastasię</div>'; }
       setTimeout(() => { closeAlert(); if (typeof allData !== 'undefined' && allData) renderTable(allData); updateHistBadge(); if (histOpen) loadHist(); }, 1400);
