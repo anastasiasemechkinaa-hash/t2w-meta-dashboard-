@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T22:09:12.018460Z",
+ "updated": "2026-12-13T21:32:08.825639Z",
  "adverts": [
   {
    "applications": 0,
@@ -21,19 +21,19 @@
    "url": "https://www.olx.pl/oferta/praca/33-CID4-ID1dBZh5.html",
    "created_at": "2026-12-07 11:21:16",
    "valid_to": "2027-01-06 11:21:39",
-   "views": 41,
+   "views": 43,
    "phone_views": 2,
    "observers": 1
   },
   {
-   "applications": 1,
+   "applications": 2,
    "id": 1117259927,
    "title": "Sorter box collector - Service Man",
    "status": "active",
    "url": "https://www.olx.pl/oferta/praca/sorter-box-collector-service-man-CID4-ID1dBUlp.html",
    "created_at": "2026-12-07 09:30:03",
    "valid_to": "2027-01-06 09:30:26",
-   "views": 96,
+   "views": 106,
    "phone_views": 1,
    "observers": 1
   },
@@ -134,7 +134,7 @@
    "observers": 1
   },
   {
-   "applications": 40,
+   "applications": 38,
    "id": 1090758023,
    "title": "Specjalista ds. legalizacji z ukraińskim/rosyjskim i angielskim",
    "status": "outdated",
@@ -203,18 +203,6 @@
    "valid_to": "2026-08-05 08:45:01",
    "views": 228,
    "phone_views": 3,
-   "observers": 0
-  },
-  {
-   "applications": 0,
-   "id": 1077577053,
-   "title": "Pracownik biurowy z j. angielskim lub niemieckim",
-   "status": "removed_by_user",
-   "url": "https://www.olx.pl/oferta/praca/pracownik-biurowy-z-j-angielskim-lub-niemieckim-CID4-ID1aWp13.html",
-   "created_at": "2026-06-03 14:34:17",
-   "valid_to": "2026-06-12 10:56:59",
-   "views": 0,
-   "phone_views": 0,
    "observers": 0
   },
   {
