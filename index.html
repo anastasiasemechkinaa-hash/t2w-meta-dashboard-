@@ -2001,7 +2001,8 @@
   }
   function alertCell(d) {
     const a = getAlert(d);
-    if (a.closed) { const id0 = 'al_' + d.id; ALERTS[id0] = { d, a }; return `<button class="al-ico al-closed" onclick="event.stopPropagation();openAlert('${id0}', this)" title="Zamknięte – kliknij, żeby zobaczyć">✓</button><span class="al-short al-muted">${a.title}</span><span class="al-st" id="st_${id0}">${decLabel(d, a)}</span>`; }
+    if (a.closed) return ''; // 14.12.2026 (prośba Anastasii): w „Co zrobić?” tylko otwarte sprawy; zamknięte są w 🕐 „Sprawy i historia zmian”
+    if (false) { const id0 = 'al_' + d.id; ALERTS[id0] = { d, a }; return `<button class="al-ico al-closed" onclick="event.stopPropagation();openAlert('${id0}', this)" title="Zamknięte – kliknij, żeby zobaczyć">✓</button><span class="al-short al-muted">${a.title}</span><span class="al-st" id="st_${id0}">${decLabel(d, a)}</span>`; }
     if (a.level === 'none') return a.title ? `<span class="al-new">${a.title}</span>` : '';
     if (a.level === 'green' && !a.text) return '<span class="al-ok" title="Wszystko w porządku">✓</span>';
     const id = 'al_' + d.id;
