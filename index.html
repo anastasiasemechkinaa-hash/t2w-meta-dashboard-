@@ -2099,6 +2099,7 @@
   }
   // Wysyła maila o NOWYM alercie (czerwony/pomarańczowy) – tylko raz; kto pierwszy otworzy dashboard, ten „wyzwala” wysyłkę.
   async function notifyNewAlerts() {
+    return; // WYŁĄCZONE 14.12.2026 (prośba Anastasii): jeden mail dziennie – przegląd 9:00 w dni robocze. Alerty dalej widać w kolumnie „Co zrobić?” i trafiają do przeglądu 9:00.
     const wd = new Date().getDay(); if (wd === 0 || wd === 6) return; // w weekend bez maili – alert pójdzie w poniedziałek
     let sent = {}; try { sent = (await (await fetch(`${FB_URL}/comments/_notified.json`)).json()) || {}; } catch(e) { return; }
     for (const d of (allData || [])) {
