@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T13:00:46.864162Z",
+ "updated": "2026-12-18T12:42:43.767000Z",
  "adverts": [
   {
    "applications": 0,
@@ -9,8 +9,8 @@
    "url": "https://www.olx.pl/oferta/praca/-CID4-ID1dCfz0.html",
    "created_at": "2026-12-07 15:19:05",
    "valid_to": "2027-01-06 15:19:34",
-   "views": 51,
-   "phone_views": 0,
+   "views": 54,
+   "phone_views": 1,
    "observers": 0
   },
   {
@@ -21,15 +21,15 @@
    "url": "https://www.olx.pl/oferta/praca/34-CID4-ID1dBZh5.html",
    "created_at": "2026-12-07 11:21:16",
    "valid_to": "2027-01-06 11:21:39",
-   "views": 78,
+   "views": 80,
    "phone_views": 2,
-   "observers": 2
+   "observers": 0
   },
   {
    "applications": 6,
    "id": 1117259927,
    "title": "Sorter box collector - Service Man",
-   "status": "moderated",
+   "status": "active",
    "url": "https://www.olx.pl/oferta/praca/sorter-box-collector-service-man-CID4-ID1dBUlp.html",
    "created_at": "2026-12-07 09:30:03",
    "valid_to": "2027-01-06 09:30:26",
@@ -47,7 +47,7 @@
    "valid_to": "2026-12-03 15:35:18",
    "views": 431,
    "phone_views": 4,
-   "observers": 1
+   "observers": 0
   },
   {
    "applications": 17,
@@ -59,7 +59,7 @@
    "valid_to": "2026-11-20 10:35:12",
    "views": 588,
    "phone_views": 26,
-   "observers": 3
+   "observers": 0
   },
   {
    "applications": 25,
@@ -71,7 +71,7 @@
    "valid_to": "2026-11-15 07:45:15",
    "views": 1985,
    "phone_views": 9,
-   "observers": 2
+   "observers": 0
   },
   {
    "applications": 21,
@@ -107,7 +107,7 @@
    "valid_to": "2026-10-14 11:05:15",
    "views": 151,
    "phone_views": 9,
-   "observers": 2
+   "observers": 0
   },
   {
    "applications": 0,
@@ -131,10 +131,10 @@
    "valid_to": "2026-10-14 10:10:14",
    "views": 398,
    "phone_views": 5,
-   "observers": 1
+   "observers": 0
   },
   {
-   "applications": 33,
+   "applications": 31,
    "id": 1090758023,
    "title": "Specjalista ds. legalizacji z ukraińskim/rosyjskim i angielskim",
    "status": "outdated",
@@ -143,7 +143,7 @@
    "valid_to": "2026-10-14 08:45:24",
    "views": 825,
    "phone_views": 26,
-   "observers": 3
+   "observers": 0
   },
   {
    "applications": 6,
