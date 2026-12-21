@@ -1987,12 +1987,14 @@
     if (ageDays >= 3 && a.impr === 0) return { level: 'red', who:'A', r:'noimp', title: 'Reklama się nie wyświetla',
       text: 'Trzeba sprawdzić, czy inna grupa z tymi samymi odbiorcami jej nie wypiera, i czy reklamy nie są odrzucone.' };
     if (ageDays < 7) return { level: 'none', title: 'Nowa – ocena po 7 dniach', text: '' };
+    // 21.12.2026 (Anastasia): oferty w teście Meta vs OLX do 06.01.2027 – niczego nie wyłączamy, tylko liczby (rej/noimp wyżej dalej działają)
+    if (Date.now() < new Date('2027-01-07T00:00:00').getTime() && /^\s*(782|939|1149)\b/.test(d.name || '')) return { level: 'none', title: 'Test Meta vs OLX do 06.01.2027 – niczego nie wyłączamy', text: '' };
     if (a.spend >= 150 && a.leads === 0) return { level: 'red', who:'K', r:'noapp', title: `Brak aplikacji za ${z(a.spend)}`,
-      text: 'Trzeba wyłączyć grupę albo zmienić reklamę. Taniej może być na OLX (ok. 270 zł/mies.).' };
+      text: 'Trzeba wyłączyć grupę albo zmienić reklamę.' };
     if (learnFail && budget < 15) return { level: 'orange', who:'K', r:'budget', title: 'Za mały budżet',
-      text: `Przy ${z(budget)}/dzień Meta nie kończy fazy nauki. Trzeba podnieść budżet do min. 15 zł/dzień albo przenieść ofertę na OLX.` };
+      text: `Przy ${z(budget)}/dzień Meta nie kończy fazy nauki. Trzeba podnieść budżet do min. 15 zł/dzień albo poszerzyć grupę odbiorców.` };
     if (cpa !== null && cpa > 100 && a.spend >= 100) return { level: 'orange', who:'K', r:'cpa', title: `Drogi kandydat: ${z(cpa)}`,
-      text: 'Jedna aplikacja kosztuje ponad 100 zł. Warto rozważyć OLX albo nową reklamę.' };
+      text: 'Jedna aplikacja kosztuje ponad 100 zł. Warto rozważyć nową reklamę albo inną grupę odbiorców.' };
     { const w = weakAd(d); if (w) return w; }
     if (learnFail) return { level: 'orange', who:'K', r:'learn', title: 'Faza nauki ograniczona',
       text: 'Meta ma za mało aplikacji, żeby się nauczyć. Pomóc może wyższy budżet albo szersza grupa odbiorców.' };
